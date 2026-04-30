@@ -17,6 +17,8 @@ import Promotions from "@/pages/promotions";
 import Chat from "@/pages/chat";
 import Profile from "@/pages/profile";
 import Shop from "@/pages/shop";
+import Hotel from "@/pages/hotel";
+import Restaurant from "@/pages/restaurant";
 
 const queryClient = new QueryClient();
 
@@ -35,6 +37,8 @@ function Router() {
         <Route path="/chat" component={Chat} />
         <Route path="/profile" component={Profile} />
         <Route path="/shop" component={Shop} />
+        <Route path="/hotel" component={Hotel} />
+        <Route path="/restaurant" component={Restaurant} />
         <Route component={NotFound} />
       </Switch>
     </MobileAppShell>

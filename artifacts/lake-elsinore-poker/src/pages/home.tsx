@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { useAppState } from "@/lib/AppStateContext";
-import { ArrowUpRight, Users, Coffee, Gift, MessageSquare, Bell, ShoppingBag } from "lucide-react";
+import { ArrowUpRight, Users, Coffee, Gift, MessageSquare, Bell, ShoppingBag, BedDouble, UtensilsCrossed } from "lucide-react";
 import { motion, useMotionValue, animate } from "framer-motion";
 import { useEffect, useState } from "react";
 import logoUrl from "@/assets/lake-elsinore-logo.png";
@@ -132,8 +132,113 @@ export default function Home() {
         {/* === 05 The Shop. — merch teaser === */}
         <ShopTeaser />
 
+        {/* === 06 Stay & Dine. — hotel + restaurant === */}
+        <StayAndDine />
+
       </div>
     </div>
+  );
+}
+
+/* ============================================================
+   STAY & DINE — Hotel (Econo Lodge) + Restaurant (CJ's Sports Grill)
+   ============================================================ */
+function StayAndDine() {
+  return (
+    <div>
+      <SectionHeader number="06" label="Stay & Dine." />
+      <div className="space-y-3">
+        <AmenityCard
+          href="/hotel"
+          tone="navy"
+          eyebrow="Stay · Econo Lodge"
+          title="Sleep in,"
+          italic="play late."
+          stats={[
+            { label: "From", value: "$89/nt" },
+            { label: "Walk", value: "4 min" },
+            { label: "Pool", value: "Yes" },
+          ]}
+          icon={<BedDouble className="w-5 h-5" />}
+        />
+        <AmenityCard
+          href="/restaurant"
+          tone="blood"
+          eyebrow="Dine · CJ's Sports Grill"
+          title="Plate up,"
+          italic="tune in."
+          stats={[
+            { label: "Hours", value: "11A – 2A" },
+            { label: "Wait", value: "~12m" },
+            { label: "Screens", value: "22" },
+          ]}
+          icon={<UtensilsCrossed className="w-5 h-5" />}
+        />
+      </div>
+    </div>
+  );
+}
+
+function AmenityCard({
+  href,
+  tone,
+  eyebrow,
+  title,
+  italic,
+  stats,
+  icon,
+}: {
+  href: string;
+  tone: "navy" | "blood";
+  eyebrow: string;
+  title: string;
+  italic: string;
+  stats: { label: string; value: string }[];
+  icon: React.ReactNode;
+}) {
+  const bg = tone === "navy" ? "bg-[hsl(var(--navy))]" : "bg-[hsl(var(--blood))]";
+  return (
+    <Link href={href} className="block">
+      <article className={`${bg} text-white relative overflow-hidden group cursor-pointer`}>
+        <div
+          aria-hidden
+          className="absolute inset-0 opacity-[0.07] pointer-events-none"
+          style={{
+            backgroundImage:
+              "repeating-linear-gradient(45deg, hsl(var(--gold)) 0 1px, transparent 1px 18px)",
+          }}
+        />
+        <div className="relative p-5">
+          <div className="flex items-start justify-between mb-4">
+            <div className="flex items-center gap-3 text-white/90">
+              <div className="bg-[hsl(var(--gold))] text-black w-9 h-9 flex items-center justify-center [&>svg]:w-4 [&>svg]:h-4">
+                {icon}
+              </div>
+              <p className="eyebrow">{eyebrow}</p>
+            </div>
+            <ArrowUpRight
+              className="w-5 h-5 text-white/60 group-hover:text-[hsl(var(--gold))] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-all"
+              strokeWidth={2.5}
+            />
+          </div>
+
+          <h4 className="font-serif text-3xl leading-[0.95]">
+            {title}
+            <br />
+            <em className="italic font-normal text-[hsl(var(--gold))]">{italic}</em>
+          </h4>
+
+          <div className="mt-5 grid grid-cols-3 gap-4 pt-4 border-t border-white/15">
+            {stats.map((s) => (
+              <div key={s.label}>
+                <p className="eyebrow text-white/45 mb-1">{s.label}</p>
+                <p className="font-mono text-sm tabular-nums text-white">{s.value}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </article>
+    </Link>
   );
 }
 
