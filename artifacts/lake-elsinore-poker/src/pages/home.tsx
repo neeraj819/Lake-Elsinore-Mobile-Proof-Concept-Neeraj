@@ -9,18 +9,22 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-full pb-8">
       {/* Hero Section */}
-      <div className="relative h-64 w-full">
-        <img 
-          src="/poker-hero.png" 
-          alt="Luxury Poker Room" 
-          className="w-full h-full object-cover"
+      <div className="relative h-80 w-full overflow-hidden bg-black">
+        <video
+          src="/poker-broll.mp4"
+          poster="/poker-hero.png"
+          autoPlay
+          muted
+          loop
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover opacity-80"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
-        <div className="absolute top-0 left-0 right-0 p-5 flex justify-center">
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-background/30" />
+        <div className="absolute top-0 left-0 right-0 p-6 flex justify-center">
           <img
             src={logoUrl}
             alt="Lake Elsinore Casino"
-            className="h-9 w-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] brightness-0 invert"
+            className="h-16 w-auto drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)] brightness-0 invert"
           />
         </div>
         <div className="absolute bottom-0 left-0 p-6 w-full">
