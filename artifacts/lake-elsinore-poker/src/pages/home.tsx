@@ -64,10 +64,13 @@ export default function Home() {
         </Link>
       )}
 
-      <div className="px-5 pt-8 space-y-10">
+      {/* === 01 — MEGA BAD BEAT JACKPOT (marquee promotion) === */}
+      <BadBeatJackpot />
+
+      <div className="px-5 pt-10 space-y-10">
 
         {/* Editorial section header */}
-        <SectionHeader number="01" label="The Floor" />
+        <SectionHeader number="02" label="The Floor" />
 
         {/* Bold color tiles — agency block grid */}
         <div className="grid grid-cols-2 gap-3">
@@ -79,8 +82,8 @@ export default function Home() {
 
         {/* Tonight section */}
         <div>
-          <SectionHeader number="02" label="Tonight" rightLink={{ href: "/tournaments", label: "All events" }} />
-          <Link href="/tournaments">
+          <SectionHeader number="03" label="Tonight" rightLink={{ href: "/tournaments", label: "All events" }} />
+          <Link href="/tournaments" className="block">
             <article className="relative overflow-hidden bg-[hsl(var(--navy))] cursor-pointer">
               <div className="p-6">
                 <div className="flex items-center gap-2 text-[hsl(var(--gold))] mb-4">
@@ -104,22 +107,138 @@ export default function Home() {
 
         {/* Signals section */}
         <div>
-          <SectionHeader number="03" label="Signals" />
-          <Link href="/alerts">
-            <div className="bg-card border-l-4 border-[hsl(var(--blood))] px-5 py-5 flex items-center justify-between cursor-pointer hover:bg-[hsl(var(--navy))] transition-colors">
-              <div className="flex items-center gap-4">
-                <Bell className="w-5 h-5 text-[hsl(var(--gold))]" />
-                <div>
-                  <p className="font-medium text-white">Smart Game Alerts</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">Get pinged when a seat opens.</p>
-                </div>
+          <SectionHeader number="04" label="Signals" />
+          <Link
+            href="/alerts"
+            className="block bg-card border-l-4 border-[hsl(var(--blood))] px-5 py-5 flex items-center justify-between cursor-pointer hover:bg-[hsl(var(--navy))] transition-colors"
+          >
+            <div className="flex items-center gap-4">
+              <Bell className="w-5 h-5 text-[hsl(var(--gold))]" />
+              <div>
+                <p className="font-medium text-white">Smart Game Alerts</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Get pinged when a seat opens.</p>
               </div>
-              <ArrowUpRight className="w-5 h-5 text-muted-foreground" />
             </div>
+            <ArrowUpRight className="w-5 h-5 text-muted-foreground" />
           </Link>
         </div>
 
       </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   MEGA BAD BEAT JACKPOT — bold editorial promo block
+   ============================================================ */
+function BadBeatJackpot() {
+  return (
+    <section className="bg-[hsl(var(--blood))] text-white mt-px">
+      {/* Header */}
+      <div className="px-6 pt-10 pb-6">
+        <div className="flex items-center justify-between mb-5">
+          <div className="flex items-baseline gap-3">
+            <span className="font-mono text-xs text-white/70">01</span>
+            <div className="h-[2px] w-6 bg-white/70 mb-1" />
+            <p className="eyebrow text-white/90">Live Promotion</p>
+          </div>
+          <span className="bg-[hsl(var(--gold))] text-black px-2.5 py-1 text-[10px] font-bold tracking-[0.2em] uppercase">
+            Featured
+          </span>
+        </div>
+
+        <h2 className="font-serif text-[5.5rem] leading-[0.78] tracking-tight text-[hsl(var(--gold))]">
+          MEGA
+        </h2>
+        <h3 className="font-serif text-3xl leading-[0.95] mt-2 italic font-normal text-white">
+          Bad Beat<br />Jackpot.
+        </h3>
+
+        {/* Splits */}
+        <div className="mt-6 pt-5 border-t border-white/20 grid grid-cols-3 gap-3 text-center">
+          <Split pct="40%" label="Losing Hand" />
+          <Split pct="20%" label="Winning Hand" />
+          <Split pct="40%" label="Table Share" />
+        </div>
+      </div>
+
+      {/* Featured tier — Hold'em (gold slab) */}
+      <div className="bg-[hsl(var(--gold))] text-black px-6 py-7">
+        <div className="flex items-center justify-between mb-2">
+          <p className="eyebrow opacity-70">Top Jackpot</p>
+          <p className="font-mono text-[10px] opacity-60">01 / 04</p>
+        </div>
+        <div className="flex items-end justify-between gap-4">
+          <h4 className="font-serif text-4xl leading-none">Hold'em</h4>
+          <p className="font-serif text-5xl leading-none tracking-tight tabular-nums">$75,000</p>
+        </div>
+        <p className="mt-4 pt-4 border-t border-black/15 text-xs leading-relaxed">
+          <span className="font-bold uppercase tracking-wider">Qualifier · </span>
+          4 of a kind beaten or better. Both hole cards must play.
+        </p>
+      </div>
+
+      {/* Other tiers */}
+      <JackpotRow num="02" game="Omaha Hi/Lo" amount="$35,000" qualifier="4 Queens beaten or better" tone="bone" />
+      <JackpotRow num="03" game="PLO" amount="$25,000" qualifier="4 Queens beaten or better" tone="navy" />
+      <JackpotRow num="04" game="Stud" amount="$15,000" qualifier="4 of a kind beaten or better" tone="ink" />
+
+      {/* Disclaimer */}
+      <div className="bg-black text-white/55 px-6 py-5 border-t border-white/10">
+        <p className="font-bold tracking-[0.2em] uppercase text-[10px] text-[hsl(var(--gold))] mb-3">
+          Please Gamble Responsibly · 1-800-GAMBLER · GEAR-001421
+        </p>
+        <p className="text-[10px] font-mono leading-relaxed">
+          Management reserves the right to cancel, modify or alter this promotion at its sole discretion within the guidelines of the BGC. Both hole cards must play (Hold'em / Omaha). Kickers must beat the board. Ties do not qualify. Losing hand must be the second-best hand to qualify. Tournament games do not qualify. No missed blind buttons to be eligible for table share. All jackpots and qualified promotions — no purchase necessary. See floor person for details.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function Split({ pct, label }: { pct: string; label: string }) {
+  return (
+    <div>
+      <p className="font-serif text-2xl leading-none">{pct}</p>
+      <p className="text-[9px] uppercase tracking-[0.18em] font-bold mt-1.5 opacity-80">{label}</p>
+    </div>
+  );
+}
+
+function JackpotRow({
+  num,
+  game,
+  amount,
+  qualifier,
+  tone
+}: {
+  num: string;
+  game: string;
+  amount: string;
+  qualifier: string;
+  tone: "bone" | "navy" | "ink";
+}) {
+  const toneClass = {
+    bone: "bg-[hsl(var(--bone))] text-black",
+    navy: "bg-[hsl(var(--navy))] text-white",
+    ink: "bg-black text-white"
+  }[tone];
+  const subtleColor = tone === "bone" ? "opacity-60" : "opacity-65";
+  const ruleColor = tone === "bone" ? "border-black/15" : "border-white/15";
+
+  return (
+    <div className={`${toneClass} px-6 py-5`}>
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <p className={`font-mono text-[10px] mb-1 ${subtleColor}`}>{num}</p>
+          <h4 className="font-serif text-2xl leading-none">{game}</h4>
+        </div>
+        <p className="font-serif text-3xl leading-none tracking-tight tabular-nums">{amount}</p>
+      </div>
+      <p className={`mt-3 pt-3 border-t ${ruleColor} text-[11px] leading-relaxed ${subtleColor}`}>
+        <span className="font-bold uppercase tracking-wider">Qualifier · </span>
+        {qualifier}
+      </p>
     </div>
   );
 }
