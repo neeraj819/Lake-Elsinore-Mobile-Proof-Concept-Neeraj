@@ -5,6 +5,7 @@ type CartItem = {
   name: string;
   price: number;
   quantity: number;
+  kind?: "merch" | "food";
 };
 
 type WaitlistEntry = {
@@ -22,6 +23,7 @@ type AppState = {
   cart: CartItem[];
   addToCart: (item: Omit<CartItem, "quantity">) => void;
   removeFromCart: (id: string) => void;
+  decrementFromCart: (id: string) => void;
   clearCart: () => void;
   
   alerts: Record<string, boolean>;
@@ -66,6 +68,14 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setCart((prev) => prev.filter((i) => i.id !== id));
   };
 
+  const decrementFromCart = (id: string) => {
+    setCart((prev) =>
+      prev
+        .map((i) => (i.id === id ? { ...i, quantity: i.quantity - 1 } : i))
+        .filter((i) => i.quantity > 0)
+    );
+  };
+
   const clearCart = () => setCart([]);
 
   const toggleAlert = (alertId: string) => {
@@ -81,6 +91,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         cart,
         addToCart,
         removeFromCart,
+        decrementFromCart,
         clearCart,
         alerts,
         toggleAlert,

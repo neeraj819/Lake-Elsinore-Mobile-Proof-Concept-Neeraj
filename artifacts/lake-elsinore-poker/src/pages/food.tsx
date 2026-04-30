@@ -59,7 +59,7 @@ export default function Food() {
                     <p className="text-sm font-mono text-[hsl(var(--gold))]">${item.price}</p>
                   </div>
                   <button
-                    onClick={() => addToCart(item)}
+                    onClick={() => addToCart({ ...item, kind: "food" })}
                     className="w-10 h-10 bg-[hsl(var(--gold))] text-black flex items-center justify-center hover:bg-[hsl(var(--gold))]/90 active:scale-95 transition-all shrink-0"
                     aria-label={`Add ${item.name}`}
                   >

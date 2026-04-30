@@ -1,9 +1,13 @@
 import { Link } from "wouter";
 import { useAppState } from "@/lib/AppStateContext";
-import { ArrowUpRight, Users, Coffee, Gift, MessageSquare, Bell } from "lucide-react";
+import { ArrowUpRight, Users, Coffee, Gift, MessageSquare, Bell, ShoppingBag } from "lucide-react";
 import { motion, useMotionValue, animate } from "framer-motion";
 import { useEffect, useState } from "react";
 import logoUrl from "@/assets/lake-elsinore-logo.png";
+import shopProduct0 from "@/assets/shop/product-0.png";
+import shopProduct1 from "@/assets/shop/product-1.png";
+import shopProduct2 from "@/assets/shop/product-2.png";
+import shopProduct3 from "@/assets/shop/product-3.png";
 
 export default function Home() {
   const { waitlist } = useAppState();
@@ -125,8 +129,106 @@ export default function Home() {
           </Link>
         </div>
 
+        {/* === 05 The Shop. — merch teaser === */}
+        <ShopTeaser />
+
       </div>
     </div>
+  );
+}
+
+/* ============================================================
+   SHOP TEASER — horizontal scroll preview of merch
+   ============================================================ */
+function ShopTeaser() {
+  const shopItems = [
+    { name: "CJ's Zip-Up", italic: "Hoodie.", price: 40, image: shopProduct0, tone: "bone" as const },
+    { name: "Lake Elsinore", italic: "Jacket.", price: 62, image: shopProduct1, tone: "ink" as const },
+    { name: "Casino Tee.", italic: undefined, price: 18, image: shopProduct2, tone: "blood" as const },
+    { name: "Catch the", italic: "Dodger.", price: 18, image: shopProduct3, tone: "navy" as const },
+  ];
+
+  return (
+    <div>
+      <SectionHeader number="05" label="The Shop." rightLink={{ href: "/shop", label: "View all" }} />
+
+      {/* Hero CTA strip */}
+      <Link href="/shop" className="block">
+        <div className="bg-[hsl(var(--ink))] text-white px-5 py-5 flex items-center justify-between mb-3 group hover:bg-black transition-colors">
+          <div className="flex items-center gap-4">
+            <div className="bg-[hsl(var(--gold))] text-black w-10 h-10 flex items-center justify-center">
+              <ShoppingBag className="w-5 h-5" strokeWidth={2.25} />
+            </div>
+            <div>
+              <p className="font-serif text-lg leading-none">
+                Outfit your <em className="italic font-normal text-[hsl(var(--gold))]">run.</em>
+              </p>
+              <p className="text-[10px] uppercase tracking-[0.2em] text-white/55 mt-1.5">
+                Members save 10% · Pickup at host desk
+              </p>
+            </div>
+          </div>
+          <ArrowUpRight className="w-5 h-5 text-white/60 group-hover:text-[hsl(var(--gold))] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-all" strokeWidth={2.5} />
+        </div>
+      </Link>
+
+      {/* Horizontal scroll shelf */}
+      <div className="-mx-5 overflow-x-auto hide-scrollbar">
+        <div className="flex gap-3 px-5 pb-1">
+          {shopItems.map((item, i) => (
+            <Link key={i} href="/shop" className="shrink-0 w-[150px]">
+              <ShopTeaserCard item={item} index={i} />
+            </Link>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ShopTeaserCard({
+  item,
+  index,
+}: {
+  item: { name: string; italic?: string; price: number; image: string; tone: "bone" | "ink" | "blood" | "navy" };
+  index: number;
+}) {
+  const toneBg: Record<typeof item.tone, string> = {
+    bone: "bg-[hsl(var(--bone))]",
+    ink: "bg-[hsl(var(--ink))]",
+    blood: "bg-[hsl(var(--blood))]",
+    navy: "bg-[hsl(var(--navy))]",
+  };
+  const isLight = item.tone === "bone";
+  const accent = isLight ? "text-[hsl(var(--blood))]" : "text-[hsl(var(--gold))]";
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, delay: 0.1 + index * 0.07, ease: [0.16, 1, 0.3, 1] }}
+      className={`${toneBg[item.tone]} ${isLight ? "text-[hsl(var(--ink))]" : "text-white"} flex flex-col`}
+    >
+      <div className="aspect-square bg-white/95 relative overflow-hidden">
+        <img
+          src={item.image}
+          alt={item.name}
+          className="absolute inset-0 w-full h-full object-contain p-2"
+        />
+        <span className="absolute top-1.5 left-1.5 font-mono text-[9px] tabular-nums text-black/50">
+          {String(index + 1).padStart(2, "0")} / 04
+        </span>
+      </div>
+      <div className="p-2.5">
+        <p className="font-serif text-sm leading-tight">
+          {item.name}
+          {item.italic && <> <em className={`italic font-normal ${accent}`}>{item.italic}</em></>}
+        </p>
+        <p className={`font-mono text-sm tabular-nums font-bold mt-1 ${accent}`}>
+          ${item.price}
+        </p>
+      </div>
+    </motion.div>
   );
 }
 
