@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { useAppState } from "@/lib/AppStateContext";
 import { ChevronRight, Clock, Users, Coffee, Gift, MessageSquare, Bell } from "lucide-react";
+import logoUrl from "@/assets/lake-elsinore-logo.png";
 
 export default function Home() {
   const { waitlist } = useAppState();
@@ -15,8 +16,15 @@ export default function Home() {
           className="w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
+        <div className="absolute top-0 left-0 right-0 p-5 flex justify-center">
+          <img
+            src={logoUrl}
+            alt="Lake Elsinore Casino"
+            className="h-9 w-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] brightness-0 invert"
+          />
+        </div>
         <div className="absolute bottom-0 left-0 p-6 w-full">
-          <img src="/gold-spade.png" alt="Gold Spade" className="w-8 h-8 mb-2 opacity-80" />
+          <p className="text-xs text-primary font-medium tracking-[0.25em] uppercase mb-2">Poker Room</p>
           <h1 className="text-3xl font-serif text-white">Welcome back, James.</h1>
           <p className="text-primary mt-1 font-medium tracking-wide">Platinum Member</p>
         </div>

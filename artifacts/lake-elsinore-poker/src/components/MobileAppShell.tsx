@@ -3,6 +3,7 @@ import { Link, useLocation } from "wouter";
 import { Home, List, LayoutGrid, Award, User, Bell, Calendar, Coffee, Tag, MessageSquare, ChevronLeft } from "lucide-react";
 import { useAppState } from "@/lib/AppStateContext";
 import { AnimatePresence, motion } from "framer-motion";
+import logoUrl from "@/assets/lake-elsinore-logo.png";
 
 export function MobileAppShell({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
@@ -16,7 +17,7 @@ export function MobileAppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-[100dvh] w-full bg-black/90 flex items-center justify-center p-0 md:p-8">
       {/* Mobile Frame Container */}
-      <div className="relative w-full h-[100dvh] md:h-[844px] md:w-[390px] bg-background md:rounded-[3rem] overflow-hidden md:border-[8px] border-black md:shadow-2xl flex flex-col">
+      <div className="relative w-full h-[100dvh] md:h-[844px] md:w-[390px] bg-background md:rounded-[3rem] overflow-hidden md:border-[8px] border-black md:shadow-2xl flex flex-col md:pt-12">
         
         {/* Safe Area Top for notch simulation on desktop */}
         <div className="hidden md:block h-12 w-full bg-background absolute top-0 z-50 pointer-events-none flex justify-center">
@@ -31,9 +32,13 @@ export function MobileAppShell({ children }: { children: React.ReactNode }) {
                 <ChevronLeft className="w-6 h-6" />
               </button>
             </Link>
-            <h1 className="text-lg font-serif font-semibold ml-2 capitalize">
-              {location.replace("/", "")}
-            </h1>
+            <div className="flex-1 flex items-center justify-center -ml-6">
+              <img
+                src={logoUrl}
+                alt="Lake Elsinore Casino"
+                className="h-5 w-auto brightness-0 invert opacity-90"
+              />
+            </div>
           </div>
         )}
 

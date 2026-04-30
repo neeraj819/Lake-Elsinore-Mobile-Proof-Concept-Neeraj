@@ -1,15 +1,45 @@
 import { Settings, ShieldAlert, LogOut, ChevronRight } from "lucide-react";
+import logoUrl from "@/assets/lake-elsinore-logo.png";
 
 export default function Profile() {
   return (
     <div className="p-4 flex flex-col min-h-full pb-20">
-      <div className="flex items-center gap-4 mb-8">
+      <div className="flex items-center gap-4 mb-6">
         <div className="w-16 h-16 rounded-full bg-secondary border border-border flex items-center justify-center text-xl font-serif text-white">
           JB
         </div>
         <div>
           <h2 className="text-2xl font-serif text-white">James Bond</h2>
           <p className="text-sm text-primary">Member #847291</p>
+        </div>
+      </div>
+
+      {/* Digital Player Card */}
+      <div className="relative mb-8 rounded-2xl overflow-hidden border border-primary/30 bg-gradient-to-br from-secondary via-card to-background p-5 shadow-lg shadow-primary/5">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_hsl(var(--primary)/0.15),_transparent_60%)] pointer-events-none" />
+        <div className="relative">
+          <div className="flex items-start justify-between mb-8">
+            <img
+              src={logoUrl}
+              alt="Lake Elsinore Casino"
+              className="h-6 w-auto brightness-0 invert opacity-90"
+            />
+            <span className="text-[10px] font-semibold tracking-[0.2em] uppercase text-primary border border-primary/40 rounded-full px-2.5 py-1">
+              Platinum
+            </span>
+          </div>
+          <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground mb-1">Member</p>
+          <p className="text-lg font-serif text-white tracking-wider">JAMES &nbsp;BOND</p>
+          <div className="flex justify-between items-end mt-4 pt-4 border-t border-border/40">
+            <div>
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">No.</p>
+              <p className="text-sm font-mono text-white tracking-wider">847 291</p>
+            </div>
+            <div className="text-right">
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Member Since</p>
+              <p className="text-sm font-mono text-white tracking-wider">2021</p>
+            </div>
+          </div>
         </div>
       </div>
 
