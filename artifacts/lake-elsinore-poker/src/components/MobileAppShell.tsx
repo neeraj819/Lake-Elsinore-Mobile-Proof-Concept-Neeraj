@@ -1,0 +1,92 @@
+import React, { useEffect } from "react";
+import { Link, useLocation } from "wouter";
+import { Home, List, LayoutGrid, Award, User, Bell, Calendar, Coffee, Tag, MessageSquare, ChevronLeft } from "lucide-react";
+import { useAppState } from "@/lib/AppStateContext";
+import { AnimatePresence, motion } from "framer-motion";
+
+export function MobileAppShell({ children }: { children: React.ReactNode }) {
+  const [location] = useLocation();
+  const isMainTab = ["/", "/waitlist", "/tables", "/rewards", "/profile"].includes(location);
+
+  // Force dark mode on body
+  useEffect(() => {
+    document.documentElement.classList.add("dark");
+  }, []);
+
+  return (
+    <div className="min-h-[100dvh] w-full bg-black/90 flex items-center justify-center p-0 md:p-8">
+      {/* Mobile Frame Container */}
+      <div className="relative w-full h-[100dvh] md:h-[844px] md:w-[390px] bg-background md:rounded-[3rem] overflow-hidden md:border-[8px] border-black md:shadow-2xl flex flex-col">
+        
+        {/* Safe Area Top for notch simulation on desktop */}
+        <div className="hidden md:block h-12 w-full bg-background absolute top-0 z-50 pointer-events-none flex justify-center">
+          <div className="w-1/3 h-7 bg-black rounded-b-3xl mt-0"></div>
+        </div>
+
+        {/* Dynamic Top Bar */}
+        {!isMainTab && (
+          <div className="h-16 flex items-center px-4 border-b border-border/50 bg-background/80 backdrop-blur-md sticky top-0 z-40 pt-safe">
+            <Link href="/">
+              <button className="p-2 -ml-2 text-muted-foreground hover:text-foreground transition-colors">
+                <ChevronLeft className="w-6 h-6" />
+              </button>
+            </Link>
+            <h1 className="text-lg font-serif font-semibold ml-2 capitalize">
+              {location.replace("/", "")}
+            </h1>
+          </div>
+        )}
+
+        {/* Main Content Area */}
+        <div className="flex-1 overflow-y-auto pb-24 pt-safe hide-scrollbar relative">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={location}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.2 }}
+              className="min-h-full"
+            >
+              {children}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* Floating Action Button */}
+        {location === "/" && (
+          <div className="absolute bottom-24 right-4 z-50">
+            <Link href="/waitlist">
+              <button className="bg-primary text-primary-foreground rounded-full w-14 h-14 flex items-center justify-center shadow-lg hover:scale-105 transition-transform">
+                <List className="w-6 h-6" />
+              </button>
+            </Link>
+          </div>
+        )}
+
+        {/* Bottom Navigation */}
+        <div className="absolute bottom-0 w-full h-20 bg-card/90 backdrop-blur-xl border-t border-border flex items-center justify-around px-2 pb-safe z-50">
+          <NavItem href="/" icon={<Home />} label="Home" current={location} />
+          <NavItem href="/waitlist" icon={<List />} label="Waitlist" current={location} />
+          <NavItem href="/tables" icon={<LayoutGrid />} label="Tables" current={location} />
+          <NavItem href="/rewards" icon={<Award />} label="Rewards" current={location} />
+          <NavItem href="/profile" icon={<User />} label="Profile" current={location} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function NavItem({ href, icon, label, current }: { href: string; icon: React.ReactNode; label: string; current: string }) {
+  const isActive = current === href;
+  return (
+    <Link href={href}>
+      <button className={`flex flex-col items-center justify-center w-16 h-full gap-1 transition-colors ${isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}>
+        <div className={`[&>svg]:w-5 [&>svg]:h-5 ${isActive ? '[&>svg]:fill-primary/20' : ''}`}>
+          {icon}
+        </div>
+        <span className="text-[10px] font-medium">{label}</span>
+      </button>
+    </Link>
+  );
+}

@@ -1,0 +1,229 @@
+```text
+Create a design-only proof of concept mobile app for a poker room / card house.
+
+App Name:
+Lake Elsinore Casino Poker
+
+Goal:
+Design a premium interactive mobile app prototype only. No real backend is needed. Use mock data and simulated interactions.
+
+Core Focus:
+This is NOT a gambling app and should NOT include playable games, betting, wagering, or casino games. This app is for poker room operations, customer experience, waitlists, table status, tournaments, promotions, food service, and customer communication.
+
+Design Style:
+- Premium poker room aesthetic
+- Dark luxury interface
+- Black, deep navy, gold, and red accents
+- Clean modern typography
+- Mobile first
+- iPhone style layout
+- Smooth transitions
+- Card based UI
+- Professional enough to present to casino ownership
+
+Build Screens:
+
+1. Home Dashboard
+Show:
+- Welcome message
+- Current waitlist status
+- Active poker tables
+- Upcoming tournament
+- Featured promotion
+- Quick buttons:
+  - Join Waitlist
+  - View Tables
+  - Tournaments
+  - Rewards
+  - Order Food
+  - Contact Poker Desk
+
+2. Live Waitlist Screen
+Show mock waitlists for:
+- 1/2 No Limit Hold’em
+- 2/5 No Limit Hold’em
+- 5/5 PLO
+- Limit Hold’em
+- Tournament Waitlist
+
+Each waitlist card should show:
+- Game type
+- Number of players waiting
+- Estimated wait time
+- Active tables
+- “Join Waitlist” button
+
+When user taps Join Waitlist:
+- Open a modal
+- Let user select preferred game
+- Seat preference
+- Buy-in range
+- Phone confirmation
+- Show success state: “You are now on the waitlist”
+- Show position in line and check-in countdown
+
+3. Real-Time Table Status Screen
+Show mock live table cards:
+- Table number
+- Game type
+- Stakes
+- Seats open
+- Players seated
+- Waitlist count
+- Status badge: Open, Full, Starting Soon
+
+Include filters:
+- All Games
+- No Limit
+- PLO
+- Limit
+- Tournaments
+
+4. Smart Game Alerts Screen
+Allow users to follow games:
+- 1/2 NLH
+- 2/5 NLH
+- 5/10 NLH
+- PLO
+- Tournaments
+
+Each alert toggle should feel interactive.
+Show example alerts:
+- “2/5 NLH seat just opened”
+- “New PLO table forming”
+- “Tournament registration closes in 20 minutes”
+
+5. Tournament Screen
+Show tournament calendar with mock events:
+- Daily No Limit Hold’em
+- Friday Night Deep Stack
+- Sunday Bounty Tournament
+
+Each tournament card should show:
+- Date and time
+- Buy-in
+- Starting chips
+- Blind levels
+- Estimated prize pool
+- Register button
+
+When user taps Register:
+- Show modal confirmation
+- No payment processing
+- State: “Registration interest submitted”
+
+6. Rewards Screen
+Create a digital player rewards dashboard:
+- Player tier
+- Points balance
+- Hours played this month
+- Available comps
+- Food credit
+- Tournament entry credits
+
+Show progress bar to next tier.
+
+7. Food and Service Screen
+Create mock ordering/service options:
+- Order food
+- Request drink
+- Call chip runner
+- Call floor staff
+- Request table change
+
+Food menu should include mock items and “Add to Order” buttons.
+Show cart preview and fake submit button.
+
+8. Promotions Screen
+Show casino/poker room promotions:
+- High Hand Bonus
+- Double Points Happy Hour
+- Play 4 Hours, Earn Food Credit
+- New Player Welcome Offer
+- Tournament Package Giveaway
+
+Each promo should have:
+- Title
+- Time window
+- Eligibility
+- CTA button
+
+9. Poker Desk Chat Screen
+Create a simple chat-style interface with mock messages.
+Use cases:
+- Ask about waitlist
+- Ask about tournament times
+- Request help
+- Contact host
+
+No real messaging backend needed.
+
+10. Profile Screen
+Show:
+- Player name
+- Digital player card
+- Favorite games
+- Visit history
+- Notification preferences
+- Responsible gaming resources
+- Account settings
+
+Important Responsible Gaming Section:
+Include:
+- Set visit reminders
+- Take a break
+- Support resources
+- Age restriction notice: 21+
+
+Navigation:
+Use bottom tab navigation:
+- Home
+- Waitlist
+- Tables
+- Rewards
+- Profile
+
+Also include quick action floating button for “Join Waitlist.”
+
+Prototype Interactions:
+- Buttons should open modals or change mock state
+- Toggles should switch on/off
+- Filters should change visible cards
+- Join Waitlist should update UI with mock position
+- Register tournament should show confirmation
+- Food order should add items to mock cart
+
+Technical Requirements:
+- Frontend only
+- Use React
+- Use Tailwind CSS
+- Use mock JSON data inside the app
+- No real API
+- No authentication required
+- No payment processing
+- No gambling functionality
+- Mobile responsive
+- Create clean component structure
+
+Suggested Components:
+- MobileAppShell
+- BottomNav
+- HomeDashboard
+- WaitlistCard
+- TableStatusCard
+- TournamentCard
+- RewardsCard
+- PromoCard
+- FoodMenu
+- ChatMockup
+- ProfileScreen
+- Modal
+- Toggle
+- StatusBadge
+
+Tone:
+Make this feel like a real premium casino app that improves poker room operations, not a generic gambling app.
+
+Final Output:
+Build a clickable, interactive design prototype that can be shown to Lake Elsinore Casino ownership as a proof of concept.
+```

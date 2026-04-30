@@ -1,0 +1,14 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "90lA3Fkhln9rT4yYdUELB"
+uri = "file://artifacts/lake-elsinore-poker/public/poker-hero.png"
+type = "image"
+title = "Luxury poker room abstract"
+
+[[generated]]
+id = "5Vx3u1ZSHU56x8i0oDj88"
+uri = "file://artifacts/lake-elsinore-poker/public/gold-spade.png"
+type = "image"
+title = "Gold ace of spades ornament"
