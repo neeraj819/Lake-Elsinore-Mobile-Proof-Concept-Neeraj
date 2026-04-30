@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400;1,700;1,900&display=swap');
 
 @custom-variant dark (&:is(.dark *));
 
@@ -51,36 +51,44 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* Default to dark mode effectively by making the root dark as well, or just defining light as dark since it's a dark luxury app */
+/* Bold editorial dark luxury — deep ink, electric gold, blood red, bone */
 :root {
-  --background: 240 10% 4%; /* #09090b */
-  --foreground: 0 0% 98%; /* #fafafa */
-  --border: 240 4% 16%;
-  --input: 240 4% 16%;
-  --ring: 46 65% 52%; /* Champagne Gold */
+  --background: 0 0% 4%; /* near-black ink */
+  --foreground: 40 30% 96%; /* warm bone */
+  --border: 40 10% 14%;
+  --input: 40 10% 14%;
+  --ring: 44 95% 55%; /* electric gold */
 
-  --card: 240 10% 6%;
-  --card-foreground: 0 0% 98%;
-  --card-border: 240 4% 16%;
+  --card: 0 0% 7%;
+  --card-foreground: 40 30% 96%;
+  --card-border: 40 10% 14%;
 
-  --popover: 240 10% 6%;
-  --popover-foreground: 0 0% 98%;
-  --popover-border: 240 4% 16%;
+  --popover: 0 0% 7%;
+  --popover-foreground: 40 30% 96%;
+  --popover-border: 40 10% 14%;
 
-  --primary: 46 65% 52%; /* Champagne Gold */
-  --primary-foreground: 240 10% 4%;
+  --primary: 44 95% 55%; /* electric gold */
+  --primary-foreground: 0 0% 4%;
 
-  --secondary: 226 50% 9%; /* Rich Navy */
-  --secondary-foreground: 0 0% 98%;
+  --secondary: 226 60% 8%; /* deep navy ink */
+  --secondary-foreground: 40 30% 96%;
 
-  --muted: 240 4% 16%;
-  --muted-foreground: 240 5% 65%;
+  --muted: 40 6% 14%;
+  --muted-foreground: 40 8% 62%;
 
-  --accent: 350 100% 27%; /* Crimson Red */
-  --accent-foreground: 0 0% 98%;
+  --accent: 354 78% 44%; /* blood red */
+  --accent-foreground: 40 30% 96%;
 
-  --destructive: 350 100% 27%;
-  --destructive-foreground: 0 0% 98%;
+  --destructive: 354 78% 44%;
+  --destructive-foreground: 40 30% 96%;
+
+  /* Bold agency palette extras */
+  --bone: 40 30% 92%;
+  --bone-foreground: 0 0% 4%;
+  --ink: 0 0% 4%;
+  --navy: 226 60% 12%;
+  --gold: 44 95% 55%;
+  --blood: 354 78% 44%;
 
   --app-font-sans: 'Inter', sans-serif;
   --app-font-serif: 'Playfair Display', serif;
@@ -89,34 +97,41 @@
 }
 
 .dark {
-  --background: 240 10% 4%;
-  --foreground: 0 0% 98%;
-  --border: 240 4% 16%;
-  --input: 240 4% 16%;
-  --ring: 46 65% 52%;
+  --background: 0 0% 4%;
+  --foreground: 40 30% 96%;
+  --border: 40 10% 14%;
+  --input: 40 10% 14%;
+  --ring: 44 95% 55%;
 
-  --card: 240 10% 6%;
-  --card-foreground: 0 0% 98%;
-  --card-border: 240 4% 16%;
+  --card: 0 0% 7%;
+  --card-foreground: 40 30% 96%;
+  --card-border: 40 10% 14%;
 
-  --popover: 240 10% 6%;
-  --popover-foreground: 0 0% 98%;
-  --popover-border: 240 4% 16%;
+  --popover: 0 0% 7%;
+  --popover-foreground: 40 30% 96%;
+  --popover-border: 40 10% 14%;
 
-  --primary: 46 65% 52%;
-  --primary-foreground: 240 10% 4%;
+  --primary: 44 95% 55%;
+  --primary-foreground: 0 0% 4%;
 
-  --secondary: 226 50% 9%;
-  --secondary-foreground: 0 0% 98%;
+  --secondary: 226 60% 8%;
+  --secondary-foreground: 40 30% 96%;
 
-  --muted: 240 4% 16%;
-  --muted-foreground: 240 5% 65%;
+  --muted: 40 6% 14%;
+  --muted-foreground: 40 8% 62%;
 
-  --accent: 350 100% 27%;
-  --accent-foreground: 0 0% 98%;
+  --accent: 354 78% 44%;
+  --accent-foreground: 40 30% 96%;
 
-  --destructive: 350 100% 27%;
-  --destructive-foreground: 0 0% 98%;
+  --destructive: 354 78% 44%;
+  --destructive-foreground: 40 30% 96%;
+
+  --bone: 40 30% 92%;
+  --bone-foreground: 0 0% 4%;
+  --ink: 0 0% 4%;
+  --navy: 226 60% 12%;
+  --gold: 44 95% 55%;
+  --blood: 354 78% 44%;
 }
 
 @layer base {
@@ -129,6 +144,52 @@
   h1, h2, h3, h4, h5, h6 {
     @apply font-serif tracking-tight;
   }
+}
+
+/* Bold agency utility classes */
+.eyebrow {
+  font-family: var(--app-font-sans);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-size: 0.65rem;
+}
+.rule-gold {
+  background-color: hsl(var(--gold));
+}
+.rule-blood {
+  background-color: hsl(var(--blood));
+}
+.bone {
+  background-color: hsl(var(--bone));
+  color: hsl(var(--bone-foreground));
+}
+.ink {
+  background-color: hsl(var(--ink));
+  color: hsl(var(--bone));
+}
+.tile-gold {
+  background-color: hsl(var(--gold));
+  color: hsl(var(--ink));
+}
+.tile-blood {
+  background-color: hsl(var(--blood));
+  color: hsl(var(--bone));
+}
+.tile-navy {
+  background-color: hsl(var(--navy));
+  color: hsl(var(--bone));
+}
+.tile-bone {
+  background-color: hsl(var(--bone));
+  color: hsl(var(--ink));
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Custom scrollbar for webkit to keep it clean */

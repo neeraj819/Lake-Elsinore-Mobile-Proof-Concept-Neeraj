@@ -1,6 +1,6 @@
 import { foodMenu } from "@/lib/mockData";
 import { useAppState } from "@/lib/AppStateContext";
-import { Plus, ShoppingBag, Coffee, BellRing } from "lucide-react";
+import { Plus, ShoppingBag, Coffee, BellRing, ArrowUpRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 
@@ -20,40 +20,50 @@ export default function Food() {
   };
 
   return (
-    <div className="p-4 flex flex-col min-h-full pb-32">
-      <div className="mb-6">
-        <h2 className="text-2xl font-serif text-white mb-2">Table Service</h2>
-        <p className="text-sm text-muted-foreground">Order to your seat or request assistance.</p>
+    <div className="flex flex-col min-h-full pb-32">
+      <div className="px-5 pt-6 pb-6">
+        <div className="flex items-center gap-3 mb-3">
+          <div className="rule-gold h-[2px] w-8" />
+          <p className="eyebrow text-[hsl(var(--gold))]">Table Service</p>
+        </div>
+        <h2 className="font-serif text-5xl text-white leading-[0.95] tracking-tight">
+          Order to<br /><em className="italic font-normal text-[hsl(var(--gold))]">Your Seat.</em>
+        </h2>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 mb-8">
-        <button className="bg-secondary border border-border rounded-xl p-4 flex flex-col items-center justify-center gap-2 hover:border-primary/50 transition-colors active:scale-95">
-          <Coffee className="w-6 h-6 text-primary" />
-          <span className="text-sm font-medium text-white">Drink Refill</span>
+      <div className="grid grid-cols-2 gap-2 px-5 mb-8">
+        <button className="tile-gold p-5 flex flex-col items-start gap-2 active:scale-[0.97] transition-transform">
+          <Coffee className="w-6 h-6" strokeWidth={2.5} />
+          <span className="font-serif text-xl">Drink Refill</span>
         </button>
-        <button className="bg-secondary border border-border rounded-xl p-4 flex flex-col items-center justify-center gap-2 hover:border-primary/50 transition-colors active:scale-95">
-          <BellRing className="w-6 h-6 text-primary" />
-          <span className="text-sm font-medium text-white">Call Floor</span>
+        <button className="tile-blood p-5 flex flex-col items-start gap-2 active:scale-[0.97] transition-transform">
+          <BellRing className="w-6 h-6" strokeWidth={2.5} />
+          <span className="font-serif text-xl">Call Floor</span>
         </button>
       </div>
 
-      <div className="space-y-8">
-        {categories.map(category => (
+      <div className="px-5 space-y-8">
+        {categories.map((category, ci) => (
           <div key={category}>
-            <h3 className="text-lg font-serif text-white mb-4">{category}</h3>
-            <div className="space-y-3">
+            <div className="flex items-baseline gap-3 mb-4">
+              <span className="font-mono text-xs text-[hsl(var(--gold))]">{String(ci + 1).padStart(2, "0")}</span>
+              <div className="rule-gold h-[2px] w-6 mb-1" />
+              <h3 className="font-serif text-2xl text-white">{category}</h3>
+            </div>
+            <div className="space-y-2">
               {foodMenu.filter(item => item.category === category).map(item => (
-                <div key={item.id} className="bg-card border border-border rounded-2xl p-4 flex justify-between items-center">
-                  <div className="flex-1 pr-4">
-                    <h4 className="font-medium text-white mb-1">{item.name}</h4>
-                    <p className="text-xs text-muted-foreground line-clamp-2">{item.description}</p>
-                    <p className="text-sm text-primary font-medium mt-2">${item.price}</p>
+                <div key={item.id} className="bg-card border-l-4 border-[hsl(var(--gold))] p-4 flex justify-between items-start gap-4">
+                  <div className="flex-1 min-w-0">
+                    <h4 className="font-serif text-lg text-white mb-1 leading-tight">{item.name}</h4>
+                    <p className="text-xs text-muted-foreground line-clamp-2 mb-2">{item.description}</p>
+                    <p className="text-sm font-mono text-[hsl(var(--gold))]">${item.price}</p>
                   </div>
-                  <button 
+                  <button
                     onClick={() => addToCart(item)}
-                    className="w-10 h-10 rounded-full bg-secondary border border-border flex items-center justify-center hover:bg-primary/10 hover:text-primary hover:border-primary/30 transition-colors shrink-0"
+                    className="w-10 h-10 bg-[hsl(var(--gold))] text-black flex items-center justify-center hover:bg-[hsl(var(--gold))]/90 active:scale-95 transition-all shrink-0"
+                    aria-label={`Add ${item.name}`}
                   >
-                    <Plus className="w-5 h-5" />
+                    <Plus className="w-5 h-5" strokeWidth={2.5} />
                   </button>
                 </div>
               ))}
@@ -62,66 +72,56 @@ export default function Food() {
         ))}
       </div>
 
-      {/* Cart floating bar */}
+      {/* Cart bar */}
       <AnimatePresence>
         {cartCount > 0 && !orderSent && (
-          <motion.div 
+          <motion.div
             initial={{ y: 100, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 100, opacity: 0 }}
             className="fixed bottom-24 left-4 right-4 z-50 max-w-[358px] mx-auto md:left-auto md:right-auto md:w-[358px]"
           >
-            <div className="bg-primary text-primary-foreground rounded-2xl p-4 shadow-xl flex items-center justify-between">
+            <button
+              onClick={handleSendOrder}
+              className="w-full bg-[hsl(var(--gold))] text-black px-5 py-4 shadow-2xl flex items-center justify-between hover:bg-[hsl(var(--gold))]/95 transition-colors group"
+            >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-black/20 rounded-full flex items-center justify-center relative">
+                <div className="w-10 h-10 bg-black text-[hsl(var(--gold))] flex items-center justify-center relative">
                   <ShoppingBag className="w-5 h-5" />
-                  <span className="absolute -top-1 -right-1 bg-white text-black text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center">
+                  <span className="absolute -top-1.5 -right-1.5 bg-[hsl(var(--blood))] text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center">
                     {cartCount}
                   </span>
                 </div>
-                <div>
-                  <p className="text-sm font-bold">Table 4, Seat 2</p>
-                  <p className="text-xs opacity-80">${cartTotal.toFixed(2)} Total</p>
+                <div className="text-left">
+                  <p className="text-[10px] font-bold uppercase tracking-wider opacity-70">Send to Table 4</p>
+                  <p className="font-serif text-lg leading-tight">${cartTotal.toFixed(2)}</p>
                 </div>
               </div>
-              <button 
-                onClick={handleSendOrder}
-                className="bg-black text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-black/80 transition-colors"
-              >
-                Send Order
-              </button>
-            </div>
+              <ArrowUpRight className="w-6 h-6 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" strokeWidth={2.5} />
+            </button>
           </motion.div>
         )}
       </AnimatePresence>
 
       <AnimatePresence>
         {orderSent && (
-          <motion.div 
+          <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.9, opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 z-[60] flex items-center justify-center p-6 bg-black/85 backdrop-blur-sm"
           >
-            <div className="bg-card border border-border p-6 rounded-3xl flex flex-col items-center text-center max-w-sm w-full shadow-2xl">
-              <div className="w-16 h-16 bg-green-500/20 text-green-500 rounded-full flex items-center justify-center mb-4">
-                <Check className="w-8 h-8" />
-              </div>
-              <h3 className="text-xl font-serif text-white mb-2">Order Sent</h3>
-              <p className="text-sm text-muted-foreground mb-6">Your items will be brought to your table shortly.</p>
-              <button onClick={() => setOrderSent(false)} className="w-full py-3 bg-secondary text-white rounded-xl">Dismiss</button>
+            <div className="bg-[hsl(var(--gold))] text-black p-7 max-w-sm w-full">
+              <p className="eyebrow opacity-70 mb-2">Confirmed</p>
+              <h3 className="font-serif text-3xl mb-2 leading-tight">Order Sent.</h3>
+              <p className="text-sm opacity-80 mb-6">Items will be brought to your table.</p>
+              <button onClick={() => setOrderSent(false)} className="bg-black text-white px-5 py-3 font-bold uppercase tracking-wider text-xs">
+                Dismiss
+              </button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
     </div>
-  );
-}
-
-function Check(props: any) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <polyline points="20 6 9 17 4 12" />
-    </svg>
   );
 }
