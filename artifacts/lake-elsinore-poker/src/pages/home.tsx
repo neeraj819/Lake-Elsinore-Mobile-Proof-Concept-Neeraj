@@ -1,6 +1,8 @@
 import { Link } from "wouter";
 import { useAppState } from "@/lib/AppStateContext";
 import { ArrowUpRight, Users, Coffee, Gift, MessageSquare, Bell } from "lucide-react";
+import { motion, useMotionValue, animate } from "framer-motion";
+import { useEffect, useState } from "react";
 import logoUrl from "@/assets/lake-elsinore-logo.png";
 
 export default function Home() {
@@ -129,77 +131,144 @@ export default function Home() {
 }
 
 /* ============================================================
-   MEGA BAD BEAT JACKPOT — bold editorial promo block
+   MEGA BAD BEAT JACKPOT — bold editorial promo block (animated)
    ============================================================ */
 function BadBeatJackpot() {
+  const megaLetters = "MEGA".split("");
+
   return (
-    <section className="bg-[hsl(var(--blood))] text-white mt-px">
+    <section className="bg-[hsl(var(--blood))] text-white mt-px overflow-hidden">
       {/* Header */}
       <div className="px-6 pt-10 pb-6">
-        <div className="flex items-center justify-between mb-5">
+        <motion.div
+          className="flex items-center justify-between mb-5"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        >
           <div className="flex items-baseline gap-3">
             <span className="font-mono text-xs text-white/70">01</span>
-            <div className="h-[2px] w-6 bg-white/70 mb-1" />
-            <p className="eyebrow text-white/90">Live Promotion</p>
+            <motion.div
+              className="h-[2px] bg-white/70 mb-1"
+              initial={{ width: 0 }}
+              animate={{ width: 24 }}
+              transition={{ duration: 0.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+            />
+            <p className="eyebrow text-white/90 flex items-center gap-2">
+              <motion.span
+                className="inline-block w-1.5 h-1.5 rounded-full bg-[hsl(var(--gold))]"
+                animate={{ opacity: [1, 0.3, 1], scale: [1, 0.85, 1] }}
+                transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+              />
+              Live Promotion
+            </p>
           </div>
-          <span className="bg-[hsl(var(--gold))] text-black px-2.5 py-1 text-[10px] font-bold tracking-[0.2em] uppercase">
+          <motion.span
+            className="bg-[hsl(var(--gold))] text-black px-2.5 py-1 text-[10px] font-bold tracking-[0.2em] uppercase"
+            initial={{ opacity: 0, scale: 0.6, rotate: -8 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            transition={{ duration: 0.5, delay: 0.4, ease: [0.34, 1.56, 0.64, 1] }}
+          >
             Featured
-          </span>
-        </div>
+          </motion.span>
+        </motion.div>
 
-        <h2 className="font-serif text-[5.5rem] leading-[0.78] tracking-tight text-[hsl(var(--gold))]">
-          MEGA
+        {/* MEGA — letter stagger drop, solid gold, with sheen sweep overlay */}
+        <h2
+          aria-label="MEGA"
+          className="font-serif text-[5.5rem] leading-[0.78] tracking-tight inline-block mega-wrap"
+        >
+          {megaLetters.map((letter, i) => (
+            <motion.span
+              key={i}
+              className="inline-block text-[hsl(var(--gold))]"
+              initial={{ y: 80, opacity: 0, rotate: 6 }}
+              animate={{ y: 0, opacity: 1, rotate: 0 }}
+              transition={{
+                duration: 0.7,
+                delay: 0.2 + i * 0.08,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+            >
+              {letter}
+            </motion.span>
+          ))}
         </h2>
-        <h3 className="font-serif text-3xl leading-[0.95] mt-2 italic font-normal text-white">
-          Bad Beat<br />Jackpot.
-        </h3>
 
-        {/* Splits */}
-        <div className="mt-6 pt-5 border-t border-white/20 grid grid-cols-3 gap-3 text-center">
-          <Split pct="40%" label="Losing Hand" />
-          <Split pct="20%" label="Winning Hand" />
-          <Split pct="40%" label="Table Share" />
-        </div>
+        <motion.h3
+          className="font-serif text-3xl leading-[0.95] mt-2 italic font-normal text-white"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.7, ease: [0.16, 1, 0.3, 1] }}
+        >
+          Bad Beat<br />Jackpot.
+        </motion.h3>
+
+        {/* Splits — counters */}
+        <motion.div
+          className="mt-6 pt-5 border-t border-white/20 grid grid-cols-3 gap-3 text-center"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5, delay: 1 }}
+        >
+          <SplitCount pct={40} label="Losing Hand" delay={1.05} />
+          <SplitCount pct={20} label="Winning Hand" delay={1.2} />
+          <SplitCount pct={40} label="Table Share" delay={1.35} />
+        </motion.div>
       </div>
 
-      {/* Featured tier — Hold'em (gold slab) */}
-      <div className="bg-[hsl(var(--gold))] text-black px-6 py-7">
+      {/* Featured tier — Hold'em (gold slab, animated $) */}
+      <motion.div
+        className="bg-[hsl(var(--gold))] text-black px-6 py-7"
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7, delay: 0.9, ease: [0.16, 1, 0.3, 1] }}
+      >
         <div className="flex items-center justify-between mb-2">
           <p className="eyebrow opacity-70">Top Jackpot</p>
           <p className="font-mono text-[10px] opacity-60">01 / 04</p>
         </div>
         <div className="flex items-end justify-between gap-4">
           <h4 className="font-serif text-4xl leading-none">Hold'em</h4>
-          <p className="font-serif text-5xl leading-none tracking-tight tabular-nums">$75,000</p>
+          <p className="font-serif text-5xl leading-none tracking-tight tabular-nums">
+            $<InViewCount to={75000} delay={1.1} duration={1.6} />
+          </p>
         </div>
         <p className="mt-4 pt-4 border-t border-black/15 text-xs leading-relaxed">
           <span className="font-bold uppercase tracking-wider">Qualifier · </span>
           4 of a kind beaten or better. Both hole cards must play.
         </p>
-      </div>
+      </motion.div>
 
       {/* Other tiers */}
-      <JackpotRow num="02" game="Omaha Hi/Lo" amount="$35,000" qualifier="4 Queens beaten or better" tone="bone" />
-      <JackpotRow num="03" game="PLO" amount="$25,000" qualifier="4 Queens beaten or better" tone="navy" />
-      <JackpotRow num="04" game="Stud" amount="$15,000" qualifier="4 of a kind beaten or better" tone="ink" />
+      <JackpotRow num="02" game="Omaha Hi/Lo" amount={35000} qualifier="4 Queens beaten or better" tone="bone" delay={1.15} />
+      <JackpotRow num="03" game="PLO" amount={25000} qualifier="4 Queens beaten or better" tone="navy" delay={1.3} />
+      <JackpotRow num="04" game="Stud" amount={15000} qualifier="4 of a kind beaten or better" tone="ink" delay={1.45} />
 
       {/* Disclaimer */}
-      <div className="bg-black text-white/55 px-6 py-5 border-t border-white/10">
+      <motion.div
+        className="bg-black text-white/55 px-6 py-5 border-t border-white/10"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.6, delay: 1.7 }}
+      >
         <p className="font-bold tracking-[0.2em] uppercase text-[10px] text-[hsl(var(--gold))] mb-3">
           Please Gamble Responsibly · 1-800-GAMBLER · GEAR-001421
         </p>
         <p className="text-[10px] font-mono leading-relaxed">
           Management reserves the right to cancel, modify or alter this promotion at its sole discretion within the guidelines of the BGC. Both hole cards must play (Hold'em / Omaha). Kickers must beat the board. Ties do not qualify. Losing hand must be the second-best hand to qualify. Tournament games do not qualify. No missed blind buttons to be eligible for table share. All jackpots and qualified promotions — no purchase necessary. See floor person for details.
         </p>
-      </div>
+      </motion.div>
     </section>
   );
 }
 
-function Split({ pct, label }: { pct: string; label: string }) {
+function SplitCount({ pct, label, delay }: { pct: number; label: string; delay: number }) {
   return (
     <div>
-      <p className="font-serif text-2xl leading-none">{pct}</p>
+      <p className="font-serif text-2xl leading-none tabular-nums">
+        <InViewCount to={pct} delay={delay} duration={1.0} />%
+      </p>
       <p className="text-[9px] uppercase tracking-[0.18em] font-bold mt-1.5 opacity-80">{label}</p>
     </div>
   );
@@ -210,37 +279,73 @@ function JackpotRow({
   game,
   amount,
   qualifier,
-  tone
+  tone,
+  delay,
 }: {
   num: string;
   game: string;
-  amount: string;
+  amount: number;
   qualifier: string;
   tone: "bone" | "navy" | "ink";
+  delay: number;
 }) {
   const toneClass = {
     bone: "bg-[hsl(var(--bone))] text-black",
     navy: "bg-[hsl(var(--navy))] text-white",
-    ink: "bg-black text-white"
+    ink: "bg-black text-white",
   }[tone];
   const subtleColor = tone === "bone" ? "opacity-60" : "opacity-65";
   const ruleColor = tone === "bone" ? "border-black/15" : "border-white/15";
 
   return (
-    <div className={`${toneClass} px-6 py-5`}>
+    <motion.div
+      className={`${toneClass} px-6 py-5`}
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, delay, ease: [0.16, 1, 0.3, 1] }}
+    >
       <div className="flex items-end justify-between gap-4">
         <div>
           <p className={`font-mono text-[10px] mb-1 ${subtleColor}`}>{num}</p>
           <h4 className="font-serif text-2xl leading-none">{game}</h4>
         </div>
-        <p className="font-serif text-3xl leading-none tracking-tight tabular-nums">{amount}</p>
+        <p className="font-serif text-3xl leading-none tracking-tight tabular-nums">
+          $<InViewCount to={amount} delay={delay + 0.1} duration={1.2} />
+        </p>
       </div>
       <p className={`mt-3 pt-3 border-t ${ruleColor} text-[11px] leading-relaxed ${subtleColor}`}>
         <span className="font-bold uppercase tracking-wider">Qualifier · </span>
         {qualifier}
       </p>
-    </div>
+    </motion.div>
   );
+}
+
+/* InViewCount — animates an integer from 0 to `to` on mount with optional delay.
+   Renders the final value as a fallback so the number is never blank. */
+function InViewCount({
+  to,
+  delay = 0,
+  duration = 1.2,
+}: {
+  to: number;
+  delay?: number;
+  duration?: number;
+}) {
+  const mv = useMotionValue(0);
+  const [display, setDisplay] = useState("0");
+
+  useEffect(() => {
+    const controls = animate(mv, to, {
+      duration,
+      delay,
+      ease: [0.16, 1, 0.3, 1],
+      onUpdate: (latest) => setDisplay(Math.round(latest).toLocaleString()),
+    });
+    return () => controls.stop();
+  }, [to, delay, duration, mv]);
+
+  return <span>{display}</span>;
 }
 
 function SectionHeader({ number, label, rightLink }: { number: string; label: string; rightLink?: { href: string; label: string } }) {
