@@ -78,12 +78,58 @@ export default function Home() {
         {/* Editorial section header */}
         <SectionHeader number="02" label="The Floor" />
 
-        {/* Bold color tiles — agency block grid */}
+        {/* Dynamic animated tiles — each with live data, ambient motion, and microinteractions */}
         <div className="grid grid-cols-2 gap-3">
-          <BoldTile href="/tables" icon={<Users />} label="Tables" caption="Live status" tone="blood" />
-          <BoldTile href="/food" icon={<Coffee />} label="Service" caption="Order to seat" tone="gold" />
-          <BoldTile href="/promotions" icon={<Gift />} label="Promos" caption="Live offers" tone="navy" />
-          <BoldTile href="/chat" icon={<MessageSquare />} label="Desk" caption="Talk to a host" tone="bone" />
+          <DynamicFloorTile
+            href="/tables"
+            icon={<Users />}
+            label="Tables"
+            caption="Live status"
+            tone="blood"
+            metricLabel="Open seats"
+            metricStart={12}
+            metricRange={[8, 16]}
+            statusLabel="Live"
+            index={0}
+          />
+          <DynamicFloorTile
+            href="/food"
+            icon={<Coffee />}
+            label="Service"
+            caption="Order to seat"
+            tone="gold"
+            metricLabel="Wait"
+            metricStart={8}
+            metricRange={[4, 12]}
+            metricSuffix="m"
+            statusLabel="Open"
+            index={1}
+          />
+          <DynamicFloorTile
+            href="/promotions"
+            icon={<Gift />}
+            label="Promos"
+            caption="Live offers"
+            tone="navy"
+            metricLabel="Active"
+            metricStart={3}
+            metricRange={[2, 5]}
+            statusLabel="Hot"
+            index={2}
+          />
+          <DynamicFloorTile
+            href="/chat"
+            icon={<MessageSquare />}
+            label="Desk"
+            caption="Talk to a host"
+            tone="bone"
+            metricLabel="Reply"
+            metricStart={1}
+            metricRange={[1, 3]}
+            metricSuffix="m"
+            statusLabel="Ready"
+            index={3}
+          />
         </div>
 
         {/* Tonight section */}
@@ -581,38 +627,242 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-function BoldTile({
+/* ============================================================
+   DynamicFloorTile — animated, live-data tile button.
+   - Mount: staggered rise/fade
+   - Always: pulsing status dot, ambient pattern, drifting metric
+   - Hover/focus: lift, gold sweep, icon scale, arrow slide
+   - Tap: scale-down + brief gold flash
+   ============================================================ */
+type TileTone = "gold" | "blood" | "navy" | "bone";
+
+function DynamicFloorTile({
   href,
   icon,
   label,
   caption,
-  tone
+  tone,
+  metricLabel,
+  metricStart,
+  metricRange,
+  metricSuffix = "",
+  statusLabel,
+  index,
 }: {
   href: string;
   icon: React.ReactNode;
   label: string;
   caption: string;
-  tone: "gold" | "blood" | "navy" | "bone";
+  tone: TileTone;
+  metricLabel: string;
+  metricStart: number;
+  metricRange: [number, number];
+  metricSuffix?: string;
+  statusLabel: string;
+  index: number;
 }) {
-  const toneClass = {
-    gold: "tile-gold",
-    blood: "tile-blood",
-    navy: "tile-navy",
-    bone: "tile-bone"
-  }[tone];
+  // Live drifting metric — small ±1 changes every 4-6s for a "live" feel.
+  const [metric, setMetric] = useState(metricStart);
+  useEffect(() => {
+    const tick = () => {
+      setMetric((prev) => {
+        const delta = Math.random() < 0.5 ? -1 : 1;
+        const next = prev + delta;
+        if (next < metricRange[0]) return metricRange[0] + 1;
+        if (next > metricRange[1]) return metricRange[1] - 1;
+        return next;
+      });
+    };
+    const id = setInterval(tick, 4500 + index * 700);
+    return () => clearInterval(id);
+  }, [metricRange, index]);
+
+  // Tile palette per tone.
+  const palette: Record<
+    TileTone,
+    { bg: string; text: string; muted: string; accent: string; dot: string; iconBg: string; sweep: string; bar: string; isLight: boolean }
+  > = {
+    blood: {
+      bg: "bg-[hsl(var(--blood))]",
+      text: "text-white",
+      muted: "text-white/65",
+      accent: "text-[hsl(var(--gold))]",
+      dot: "bg-[hsl(var(--gold))]",
+      iconBg: "bg-white/10 text-white",
+      sweep: "from-transparent via-white/15 to-transparent",
+      bar: "bg-[hsl(var(--gold))]",
+      isLight: false,
+    },
+    gold: {
+      bg: "bg-[hsl(var(--gold))]",
+      text: "text-black",
+      muted: "text-black/55",
+      accent: "text-[hsl(var(--blood))]",
+      dot: "bg-[hsl(var(--blood))]",
+      iconBg: "bg-black/10 text-black",
+      sweep: "from-transparent via-white/40 to-transparent",
+      bar: "bg-black",
+      isLight: true,
+    },
+    navy: {
+      bg: "bg-[hsl(var(--navy))]",
+      text: "text-white",
+      muted: "text-white/55",
+      accent: "text-[hsl(var(--gold))]",
+      dot: "bg-[hsl(var(--gold))]",
+      iconBg: "bg-[hsl(var(--gold))]/15 text-[hsl(var(--gold))]",
+      sweep: "from-transparent via-[hsl(var(--gold))]/20 to-transparent",
+      bar: "bg-[hsl(var(--gold))]",
+      isLight: false,
+    },
+    bone: {
+      bg: "bg-[hsl(var(--bone))]",
+      text: "text-[hsl(var(--ink))]",
+      muted: "text-black/55",
+      accent: "text-[hsl(var(--blood))]",
+      dot: "bg-[hsl(var(--blood))]",
+      iconBg: "bg-black/10 text-[hsl(var(--ink))]",
+      sweep: "from-transparent via-black/10 to-transparent",
+      bar: "bg-[hsl(var(--ink))]",
+      isLight: true,
+    },
+  };
+  const p = palette[tone];
+
+  // Tone-specific ambient background pattern (purely decorative).
+  const ambientPattern = (() => {
+    if (tone === "blood") {
+      return "radial-gradient(circle at 1px 1px, rgba(255,255,255,0.12) 1px, transparent 1.5px)";
+    }
+    if (tone === "gold") {
+      return "repeating-linear-gradient(45deg, rgba(0,0,0,0.06) 0 1px, transparent 1px 12px)";
+    }
+    if (tone === "navy") {
+      return "radial-gradient(circle at 1px 1px, hsl(var(--gold) / 0.20) 1px, transparent 1.5px)";
+    }
+    return "repeating-linear-gradient(0deg, rgba(0,0,0,0.05) 0 1px, transparent 1px 8px)";
+  })();
+  const ambientSize = tone === "gold" ? "auto" : tone === "bone" ? "auto" : "12px 12px";
 
   return (
-    <Link
-      href={href}
-      aria-label={`${label} — ${caption}`}
-      className={`${toneClass} w-full aspect-square p-4 flex flex-col justify-between text-left active:scale-[0.97] transition-transform group relative overflow-hidden cursor-pointer`}
+    <motion.div
+      initial={{ opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.55, delay: 0.06 * index + 0.1, ease: [0.16, 1, 0.3, 1] }}
+      whileHover={{ y: -3 }}
+      whileTap={{ scale: 0.96 }}
+      className="relative"
     >
-      <div className="[&>svg]:w-7 [&>svg]:h-7">{icon}</div>
-      <div>
-        <p className="font-serif text-2xl leading-none mb-1">{label}</p>
-        <p className="text-[10px] uppercase tracking-[0.18em] font-medium opacity-70">{caption}</p>
-      </div>
-      <ArrowUpRight className="absolute top-3 right-3 w-5 h-5 opacity-50 group-hover:opacity-100 transition-opacity" strokeWidth={2.5} />
-    </Link>
+      <Link
+        href={href}
+        aria-label={`${label} — ${caption}. ${metricLabel} ${metric}${metricSuffix}.`}
+        className={`${p.bg} ${p.text} w-full aspect-square p-4 flex flex-col justify-between text-left relative overflow-hidden cursor-pointer block group focus:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))] focus-visible:ring-offset-2 focus-visible:ring-offset-background`}
+      >
+        {/* Ambient background pattern */}
+        <div
+          aria-hidden
+          className="absolute inset-0 pointer-events-none"
+          style={{ backgroundImage: ambientPattern, backgroundSize: ambientSize }}
+        />
+
+        {/* Slow ambient glow drift — keeps tile feeling alive */}
+        <motion.div
+          aria-hidden
+          className={`absolute -inset-[40%] pointer-events-none bg-gradient-radial ${
+            tone === "gold" || tone === "bone" ? "opacity-[0.18]" : "opacity-[0.22]"
+          }`}
+          style={{
+            background:
+              tone === "gold" || tone === "bone"
+                ? "radial-gradient(circle, rgba(0,0,0,0.18) 0%, transparent 55%)"
+                : "radial-gradient(circle, rgba(255,255,255,0.18) 0%, transparent 55%)",
+          }}
+          animate={{
+            x: ["-15%", "15%", "-15%"],
+            y: ["10%", "-10%", "10%"],
+          }}
+          transition={{
+            duration: 9 + index * 1.2,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+        />
+
+        {/* Hover sweep — diagonal gold/light shimmer that crosses the tile */}
+        <span
+          aria-hidden
+          className={`absolute inset-y-0 -left-1/3 w-1/2 pointer-events-none bg-gradient-to-r ${p.sweep} opacity-0 group-hover:opacity-100 group-hover:animate-tile-sweep`}
+          style={{ transform: "skewX(-20deg)" }}
+        />
+
+        {/* Top row: icon + status pill */}
+        <div className="relative flex items-start justify-between">
+          <motion.div
+            className={`${p.iconBg} w-10 h-10 flex items-center justify-center [&>svg]:w-5 [&>svg]:h-5`}
+            animate={{ y: [0, -2, 0] }}
+            transition={{ duration: 3.2 + index * 0.4, repeat: Infinity, ease: "easeInOut" }}
+            whileHover={{ scale: 1.08, rotate: -2 }}
+          >
+            {icon}
+          </motion.div>
+          <div className={`flex items-center gap-1.5 ${p.muted}`}>
+            <motion.span
+              className={`inline-block w-1.5 h-1.5 rounded-full ${p.dot}`}
+              animate={{ opacity: [1, 0.25, 1], scale: [1, 1.25, 1] }}
+              transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+            />
+            <span className="text-[9px] font-bold tracking-[0.18em] uppercase">
+              {statusLabel}
+            </span>
+          </div>
+        </div>
+
+        {/* Live metric — tabular nums tick smoothly */}
+        <div className="relative flex items-end justify-between">
+          <div>
+            <motion.p
+              key={metric}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, ease: "easeOut" }}
+              className={`font-mono text-3xl tabular-nums font-bold leading-none ${p.accent}`}
+            >
+              {metric}
+              <span className="text-base font-medium">{metricSuffix}</span>
+            </motion.p>
+            <p className={`text-[9px] uppercase tracking-[0.18em] mt-1 ${p.muted}`}>
+              {metricLabel}
+            </p>
+          </div>
+        </div>
+
+        {/* Bottom: label + caption + arrow */}
+        <div className="relative flex items-end justify-between gap-2">
+          <div>
+            <p className="font-serif text-xl leading-none mb-1">{label}</p>
+            <p className={`text-[9px] uppercase tracking-[0.18em] font-medium ${p.muted}`}>
+              {caption}
+            </p>
+          </div>
+          <ArrowUpRight
+            className={`w-4 h-4 ${p.accent} opacity-60 group-hover:opacity-100 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-all`}
+            strokeWidth={2.5}
+          />
+        </div>
+
+        {/* Bottom intensity bar — fills then drains continuously */}
+        <motion.div
+          aria-hidden
+          className={`absolute bottom-0 left-0 h-[2px] ${p.bar} pointer-events-none`}
+          initial={{ width: "8%" }}
+          animate={{ width: ["8%", "100%", "8%"] }}
+          transition={{
+            duration: 5 + index * 0.6,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+        />
+      </Link>
+    </motion.div>
   );
 }

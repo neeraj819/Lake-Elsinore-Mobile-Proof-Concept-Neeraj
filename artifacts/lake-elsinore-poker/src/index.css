@@ -198,6 +198,17 @@
   60%  { transform: translateX(250%) skewX(-18deg); }
   100% { transform: translateX(250%) skewX(-18deg); }
 }
+
+/* Floor tile hover sweep — skewed band slides across the tile on hover */
+@keyframes tileSweep {
+  0%   { transform: translateX(-30%) skewX(-20deg); opacity: 0; }
+  20%  { opacity: 1; }
+  80%  { opacity: 1; }
+  100% { transform: translateX(280%) skewX(-20deg); opacity: 0; }
+}
+.animate-tile-sweep {
+  animation: tileSweep 1.1s ease-in-out forwards;
+}
 .mega-wrap {
   position: relative;
   overflow: hidden;
