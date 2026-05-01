@@ -692,108 +692,176 @@ function DynamicFloorTile({
     return () => clearInterval(id);
   }, [metricRange, index]);
 
-  // Tile palette per tone.
+  // Tile palette per tone — each tone defines a multi-stop gradient, three
+  // shadow states (default, hover-glow, pressed-in), and a tone-matched
+  // edge-glow ring color used on hover.
   const palette: Record<
     TileTone,
-    { bg: string; text: string; muted: string; accent: string; dot: string; iconBg: string; sweep: string; bar: string; isLight: boolean }
+    {
+      gradient: string;        // animated multi-stop gradient
+      text: string;
+      muted: string;
+      accent: string;          // metric + arrow color
+      dot: string;             // status dot
+      iconBg: string;          // icon container
+      iconRing: string;        // soft glow behind icon
+      sweep: string;           // hover sweep gradient
+      shineDirection: string;  // continuous shine sweep gradient
+      bar: string;             // bottom intensity bar
+      shadowDefault: string;   // chunky 3D base shadow (raised)
+      shadowHover: string;     // hover glow shadow (lifted + glow)
+      shadowPress: string;     // active/press shadow (compressed)
+      ringGlow: string;        // pulsing edge ring color (hover)
+      isLight: boolean;
+    }
   > = {
     blood: {
-      bg: "bg-[hsl(var(--blood))]",
+      gradient:
+        "linear-gradient(135deg, hsl(0 75% 28%) 0%, hsl(var(--blood)) 35%, hsl(0 80% 48%) 65%, hsl(0 65% 22%) 100%)",
       text: "text-white",
-      muted: "text-white/65",
+      muted: "text-white/70",
       accent: "text-[hsl(var(--gold))]",
       dot: "bg-[hsl(var(--gold))]",
-      iconBg: "bg-white/10 text-white",
-      sweep: "from-transparent via-white/15 to-transparent",
+      iconBg: "bg-white/15 text-white border border-white/20",
+      iconRing: "shadow-[0_0_24px_-2px_rgba(255,255,255,0.35)]",
+      sweep: "from-transparent via-white/35 to-transparent",
+      shineDirection: "from-transparent via-white/25 to-transparent",
       bar: "bg-[hsl(var(--gold))]",
+      shadowDefault:
+        "0 6px 0 -1px hsl(0 70% 14%), 0 12px 24px -8px hsl(0 80% 30% / 0.65)",
+      shadowHover:
+        "0 10px 0 -1px hsl(0 70% 14%), 0 22px 40px -10px hsl(0 90% 50% / 0.55), 0 0 32px -4px hsl(0 90% 50% / 0.35)",
+      shadowPress:
+        "0 1px 0 -1px hsl(0 70% 14%), 0 4px 10px -6px hsl(0 80% 30% / 0.55), inset 0 2px 6px hsl(0 70% 14% / 0.55)",
+      ringGlow: "ring-[hsl(0_85%_55%/_0.55)]",
       isLight: false,
     },
     gold: {
-      bg: "bg-[hsl(var(--gold))]",
+      gradient:
+        "linear-gradient(135deg, hsl(45 95% 45%) 0%, hsl(var(--gold)) 35%, hsl(48 100% 70%) 65%, hsl(40 90% 40%) 100%)",
       text: "text-black",
-      muted: "text-black/55",
+      muted: "text-black/60",
       accent: "text-[hsl(var(--blood))]",
       dot: "bg-[hsl(var(--blood))]",
-      iconBg: "bg-black/10 text-black",
-      sweep: "from-transparent via-white/40 to-transparent",
+      iconBg: "bg-black/10 text-black border border-black/20",
+      iconRing: "shadow-[0_0_24px_-2px_rgba(0,0,0,0.25)]",
+      sweep: "from-transparent via-white/60 to-transparent",
+      shineDirection: "from-transparent via-white/55 to-transparent",
       bar: "bg-black",
+      shadowDefault:
+        "0 6px 0 -1px hsl(38 80% 28%), 0 12px 24px -8px hsl(40 90% 40% / 0.6)",
+      shadowHover:
+        "0 10px 0 -1px hsl(38 80% 28%), 0 22px 40px -10px hsl(45 100% 55% / 0.6), 0 0 32px -4px hsl(45 100% 55% / 0.4)",
+      shadowPress:
+        "0 1px 0 -1px hsl(38 80% 28%), 0 4px 10px -6px hsl(40 90% 40% / 0.5), inset 0 2px 6px hsl(38 80% 28% / 0.5)",
+      ringGlow: "ring-[hsl(45_100%_60%/_0.6)]",
       isLight: true,
     },
     navy: {
-      bg: "bg-[hsl(var(--navy))]",
+      gradient:
+        "linear-gradient(135deg, hsl(220 60% 12%) 0%, hsl(var(--navy)) 35%, hsl(218 70% 28%) 65%, hsl(220 65% 8%) 100%)",
       text: "text-white",
-      muted: "text-white/55",
+      muted: "text-white/60",
       accent: "text-[hsl(var(--gold))]",
       dot: "bg-[hsl(var(--gold))]",
-      iconBg: "bg-[hsl(var(--gold))]/15 text-[hsl(var(--gold))]",
-      sweep: "from-transparent via-[hsl(var(--gold))]/20 to-transparent",
+      iconBg:
+        "bg-[hsl(var(--gold))]/15 text-[hsl(var(--gold))] border border-[hsl(var(--gold))]/30",
+      iconRing: "shadow-[0_0_24px_-2px_hsl(45_100%_55%/_0.4)]",
+      sweep: "from-transparent via-[hsl(var(--gold))]/40 to-transparent",
+      shineDirection: "from-transparent via-[hsl(var(--gold))]/30 to-transparent",
       bar: "bg-[hsl(var(--gold))]",
+      shadowDefault:
+        "0 6px 0 -1px hsl(220 70% 4%), 0 12px 24px -8px hsl(220 70% 12% / 0.7)",
+      shadowHover:
+        "0 10px 0 -1px hsl(220 70% 4%), 0 22px 40px -10px hsl(220 80% 25% / 0.7), 0 0 32px -4px hsl(45 100% 55% / 0.3)",
+      shadowPress:
+        "0 1px 0 -1px hsl(220 70% 4%), 0 4px 10px -6px hsl(220 70% 12% / 0.6), inset 0 2px 6px hsl(220 70% 4% / 0.55)",
+      ringGlow: "ring-[hsl(45_100%_55%/_0.5)]",
       isLight: false,
     },
     bone: {
-      bg: "bg-[hsl(var(--bone))]",
+      gradient:
+        "linear-gradient(135deg, hsl(35 35% 86%) 0%, hsl(var(--bone)) 35%, hsl(35 45% 95%) 65%, hsl(35 30% 78%) 100%)",
       text: "text-[hsl(var(--ink))]",
       muted: "text-black/55",
       accent: "text-[hsl(var(--blood))]",
       dot: "bg-[hsl(var(--blood))]",
-      iconBg: "bg-black/10 text-[hsl(var(--ink))]",
-      sweep: "from-transparent via-black/10 to-transparent",
+      iconBg:
+        "bg-[hsl(var(--ink))]/10 text-[hsl(var(--ink))] border border-[hsl(var(--ink))]/15",
+      iconRing: "shadow-[0_0_24px_-2px_rgba(0,0,0,0.2)]",
+      sweep: "from-transparent via-[hsl(var(--ink))]/15 to-transparent",
+      shineDirection: "from-transparent via-white/70 to-transparent",
       bar: "bg-[hsl(var(--ink))]",
+      shadowDefault:
+        "0 6px 0 -1px hsl(35 25% 60%), 0 12px 24px -8px hsl(35 30% 55% / 0.5)",
+      shadowHover:
+        "0 10px 0 -1px hsl(35 25% 60%), 0 22px 40px -10px hsl(35 40% 70% / 0.7), 0 0 32px -4px hsl(0 80% 50% / 0.25)",
+      shadowPress:
+        "0 1px 0 -1px hsl(35 25% 60%), 0 4px 10px -6px hsl(35 30% 55% / 0.45), inset 0 2px 6px hsl(35 25% 50% / 0.4)",
+      ringGlow: "ring-[hsl(0_80%_55%/_0.4)]",
       isLight: true,
     },
   };
   const p = palette[tone];
-
-  // Tone-specific ambient background pattern (purely decorative).
-  const ambientPattern = (() => {
-    if (tone === "blood") {
-      return "radial-gradient(circle at 1px 1px, rgba(255,255,255,0.12) 1px, transparent 1.5px)";
-    }
-    if (tone === "gold") {
-      return "repeating-linear-gradient(45deg, rgba(0,0,0,0.06) 0 1px, transparent 1px 12px)";
-    }
-    if (tone === "navy") {
-      return "radial-gradient(circle at 1px 1px, hsl(var(--gold) / 0.20) 1px, transparent 1.5px)";
-    }
-    return "repeating-linear-gradient(0deg, rgba(0,0,0,0.05) 0 1px, transparent 1px 8px)";
-  })();
-  const ambientSize = tone === "gold" ? "auto" : tone === "bone" ? "auto" : "12px 12px";
 
   return (
     <motion.div
       initial={{ y: 14 }}
       animate={{ y: 0 }}
       transition={{ duration: 0.55, delay: 0.06 * index + 0.1, ease: [0.16, 1, 0.3, 1] }}
-      whileHover={{ y: -3 }}
-      whileTap={{ scale: 0.96 }}
       className="relative"
     >
       <Link
         href={href}
         aria-label={`${label} — ${caption}. ${metricLabel} ${metric}${metricSuffix}.`}
-        className={`${p.bg} ${p.text} w-full aspect-square p-4 flex flex-col justify-between text-left relative overflow-hidden cursor-pointer block group focus:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))] focus-visible:ring-offset-2 focus-visible:ring-offset-background`}
+        className={`${p.text} animate-tile-gradient w-full aspect-square p-4 flex flex-col justify-between text-left relative overflow-hidden cursor-pointer block group focus:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))] focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-1 active:translate-y-1 active:duration-75 [box-shadow:var(--tile-shadow-default)] hover:[box-shadow:var(--tile-shadow-hover)] focus-visible:[box-shadow:var(--tile-shadow-hover)] active:[box-shadow:var(--tile-shadow-press)]`}
+        style={
+          {
+            backgroundImage: p.gradient,
+            "--tile-shadow-default": p.shadowDefault,
+            "--tile-shadow-hover": p.shadowHover,
+            "--tile-shadow-press": p.shadowPress,
+          } as React.CSSProperties
+        }
       >
-        {/* Ambient background pattern */}
-        <div
+        {/* Pulsing tone-matched edge ring — appears on hover/focus */}
+        <span
           aria-hidden
-          className="absolute inset-0 pointer-events-none"
-          style={{ backgroundImage: ambientPattern, backgroundSize: ambientSize }}
+          className={`absolute inset-0 pointer-events-none ring-2 ring-inset ${p.ringGlow} opacity-0 group-hover:animate-tile-edge-glow group-focus-visible:animate-tile-edge-glow`}
         />
 
-        {/* Slow ambient glow drift — keeps tile feeling alive */}
-        <motion.div
+        {/* Top inner highlight — gives the "raised button" cap */}
+        <span
           aria-hidden
-          className={`absolute -inset-[40%] pointer-events-none bg-gradient-radial ${
-            tone === "gold" || tone === "bone" ? "opacity-[0.18]" : "opacity-[0.22]"
-          }`}
+          className="absolute inset-x-0 top-0 h-px pointer-events-none"
+          style={{
+            background: p.isLight
+              ? "linear-gradient(to right, transparent, rgba(255,255,255,0.85), transparent)"
+              : "linear-gradient(to right, transparent, rgba(255,255,255,0.55), transparent)",
+          }}
+        />
+        {/* Bottom inner shadow — sinks the lower edge */}
+        <span
+          aria-hidden
+          className="absolute inset-x-0 bottom-0 h-px pointer-events-none"
           style={{
             background:
-              tone === "gold" || tone === "bone"
-                ? "radial-gradient(circle, rgba(0,0,0,0.18) 0%, transparent 55%)"
-                : "radial-gradient(circle, rgba(255,255,255,0.18) 0%, transparent 55%)",
+              "linear-gradient(to right, transparent, rgba(0,0,0,0.35), transparent)",
+          }}
+        />
+
+        {/* Drifting radial highlight — soft moving "spotlight" */}
+        <motion.div
+          aria-hidden
+          className="absolute -inset-[40%] pointer-events-none"
+          style={{
+            background: p.isLight
+              ? "radial-gradient(circle, rgba(255,255,255,0.55) 0%, transparent 55%)"
+              : "radial-gradient(circle, rgba(255,255,255,0.20) 0%, transparent 55%)",
+            mixBlendMode: "soft-light",
           }}
           animate={{
-            x: ["-15%", "15%", "-15%"],
+            x: ["-12%", "12%", "-12%"],
             y: ["10%", "-10%", "10%"],
           }}
           transition={{
@@ -803,27 +871,34 @@ function DynamicFloorTile({
           }}
         />
 
-        {/* Hover sweep — diagonal gold/light shimmer that crosses the tile */}
+        {/* Continuous slow shine sweep — runs every ~6s, staggered per tile */}
+        <span
+          aria-hidden
+          className={`absolute inset-y-0 -left-1/4 w-1/2 pointer-events-none bg-gradient-to-r ${p.shineDirection} animate-tile-shine-loop`}
+          style={{ animationDelay: `${index * 1.5}s` }}
+        />
+
+        {/* Hover-only stronger sweep on top */}
         <span
           aria-hidden
           className={`absolute inset-y-0 -left-1/3 w-1/2 pointer-events-none bg-gradient-to-r ${p.sweep} opacity-0 group-hover:opacity-100 group-hover:animate-tile-sweep`}
           style={{ transform: "skewX(-20deg)" }}
         />
 
-        {/* Top row: icon + status pill */}
+        {/* Top row: icon (with ambient ring glow) + status pill */}
         <div className="relative flex items-start justify-between">
           <motion.div
-            className={`${p.iconBg} w-10 h-10 flex items-center justify-center [&>svg]:w-5 [&>svg]:h-5`}
+            className={`${p.iconBg} ${p.iconRing} w-11 h-11 flex items-center justify-center [&>svg]:w-5 [&>svg]:h-5 backdrop-blur-sm transition-transform group-hover:rotate-[-3deg]`}
             animate={{ y: [0, -2, 0] }}
             transition={{ duration: 3.2 + index * 0.4, repeat: Infinity, ease: "easeInOut" }}
-            whileHover={{ scale: 1.08, rotate: -2 }}
+            whileHover={{ scale: 1.1 }}
           >
             {icon}
           </motion.div>
-          <div className={`flex items-center gap-1.5 ${p.muted}`}>
+          <div className={`flex items-center gap-1.5 ${p.muted} bg-black/15 backdrop-blur-sm px-2 py-1`}>
             <motion.span
               className={`inline-block w-1.5 h-1.5 rounded-full ${p.dot}`}
-              animate={{ opacity: [1, 0.25, 1], scale: [1, 1.25, 1] }}
+              animate={{ opacity: [1, 0.25, 1], scale: [1, 1.4, 1] }}
               transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
             />
             <span className="text-[9px] font-bold tracking-[0.18em] uppercase">
@@ -837,38 +912,39 @@ function DynamicFloorTile({
           <div>
             <motion.p
               key={metric}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={{ y: 6 }}
+              animate={{ y: 0 }}
               transition={{ duration: 0.35, ease: "easeOut" }}
-              className={`font-mono text-3xl tabular-nums font-bold leading-none ${p.accent}`}
+              className={`font-mono text-3xl tabular-nums font-bold leading-none ${p.accent} drop-shadow-sm`}
             >
               {metric}
               <span className="text-base font-medium">{metricSuffix}</span>
             </motion.p>
-            <p className={`text-[9px] uppercase tracking-[0.18em] mt-1 ${p.muted}`}>
+            <p className={`text-[9px] uppercase tracking-[0.18em] mt-1 font-bold ${p.muted}`}>
               {metricLabel}
             </p>
           </div>
         </div>
 
-        {/* Bottom: label + caption + arrow */}
+        {/* Bottom: label + caption + arrow chip */}
         <div className="relative flex items-end justify-between gap-2">
           <div>
             <p className="font-serif text-xl leading-none mb-1">{label}</p>
-            <p className={`text-[9px] uppercase tracking-[0.18em] font-medium ${p.muted}`}>
+            <p className={`text-[9px] uppercase tracking-[0.18em] font-bold ${p.muted}`}>
               {caption}
             </p>
           </div>
-          <ArrowUpRight
-            className={`w-4 h-4 ${p.accent} opacity-60 group-hover:opacity-100 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-all`}
-            strokeWidth={2.5}
-          />
+          <span
+            className={`w-7 h-7 flex items-center justify-center ${p.iconBg} transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5`}
+          >
+            <ArrowUpRight className={`w-3.5 h-3.5 ${p.accent}`} strokeWidth={2.75} />
+          </span>
         </div>
 
         {/* Bottom intensity bar — fills then drains continuously */}
         <motion.div
           aria-hidden
-          className={`absolute bottom-0 left-0 h-[2px] ${p.bar} pointer-events-none`}
+          className={`absolute bottom-0 left-0 h-[3px] ${p.bar} pointer-events-none`}
           initial={{ width: "8%" }}
           animate={{ width: ["8%", "100%", "8%"] }}
           transition={{

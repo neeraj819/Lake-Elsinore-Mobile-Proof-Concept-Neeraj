@@ -208,6 +208,39 @@
 .animate-tile-sweep {
   animation: tileSweep 1.1s ease-in-out forwards;
 }
+
+/* === DynamicFloorTile button system === */
+/* Continuous slow gradient drift to make tiles feel alive */
+@keyframes tileGradientShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.animate-tile-gradient {
+  background-size: 200% 200%;
+  animation: tileGradientShift 14s ease-in-out infinite;
+}
+
+/* Always-on subtle shine sweep — runs once every ~6s to draw the eye */
+@keyframes tileShineLoop {
+  0%   { transform: translateX(-120%) skewX(-22deg); opacity: 0; }
+  8%   { opacity: 0.55; }
+  18%  { opacity: 0.55; }
+  35%  { transform: translateX(220%) skewX(-22deg); opacity: 0; }
+  100% { transform: translateX(220%) skewX(-22deg); opacity: 0; }
+}
+.animate-tile-shine-loop {
+  animation: tileShineLoop 6s ease-in-out infinite;
+}
+
+/* Pulsing edge glow used on the active tone accent ring */
+@keyframes tileEdgeGlow {
+  0%, 100% { opacity: 0.55; }
+  50%      { opacity: 1; }
+}
+.animate-tile-edge-glow {
+  animation: tileEdgeGlow 2.4s ease-in-out infinite;
+}
 .mega-wrap {
   position: relative;
   overflow: hidden;
