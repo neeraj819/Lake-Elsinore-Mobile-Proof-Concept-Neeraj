@@ -83,7 +83,7 @@ export function MobileAppShell({ children }: { children: React.ReactNode }) {
           <NavItem href="/" icon={<Home />} label="Home" current={location} />
           <NavItem href="/tables" icon={<LayoutGrid />} label="Tables" current={location} />
           <NavItem href="/food" icon={<UtensilsCrossed />} label="Eat" current={location} />
-          <NavItem href="/rewards" icon={<Award />} label="Rewards" current={location} />
+          <NavItem href="/rewards" icon={<Award />} label="Rewards" current={location} alert />
           <NavItem href="/profile" icon={<User />} label="Profile" current={location} />
         </div>
       </div>
@@ -91,13 +91,34 @@ export function MobileAppShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function NavItem({ href, icon, label, current }: { href: string; icon: React.ReactNode; label: string; current: string }) {
+function NavItem({
+  href,
+  icon,
+  label,
+  current,
+  alert = false,
+}: {
+  href: string;
+  icon: React.ReactNode;
+  label: string;
+  current: string;
+  alert?: boolean;
+}) {
   const isActive = current === href;
   return (
     <Link href={href}>
-      <button className={`flex flex-col items-center justify-center w-16 h-full gap-1 transition-colors ${isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}>
-        <div className={`[&>svg]:w-5 [&>svg]:h-5 ${isActive ? '[&>svg]:fill-primary/20' : ''}`}>
+      <button
+        aria-label={alert ? `${label} — new activity` : label}
+        className={`flex flex-col items-center justify-center w-16 h-full gap-1 transition-colors ${isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}
+      >
+        <div className={`relative [&>svg]:w-5 [&>svg]:h-5 ${isActive ? '[&>svg]:fill-primary/20' : ''}`}>
           {icon}
+          {alert && (
+            <span aria-hidden className="absolute -top-1 -right-1.5 flex w-2 h-2 pointer-events-none">
+              <span className="absolute inset-0 rounded-full bg-[hsl(var(--blood))] opacity-75 animate-ping" />
+              <span className="relative inline-flex w-2 h-2 rounded-full bg-[hsl(var(--blood))] ring-1 ring-[hsl(var(--card))]" />
+            </span>
+          )}
         </div>
         <span className="text-[10px] font-medium">{label}</span>
       </button>
