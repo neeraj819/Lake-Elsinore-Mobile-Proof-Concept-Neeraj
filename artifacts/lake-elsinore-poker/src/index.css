@@ -241,28 +241,6 @@
 .animate-tile-edge-glow {
   animation: tileEdgeGlow 2.4s ease-in-out infinite;
 }
-
-/* Bottom-nav sheen — small horizontal gradient band that crosses the
-   Rewards button to advertise unread activity. */
-@keyframes navSheen {
-  0%   { transform: translateX(-160%) skewX(-20deg); opacity: 0; }
-  20%  { opacity: 1; }
-  80%  { opacity: 1; }
-  100% { transform: translateX(180%) skewX(-20deg); opacity: 0; }
-}
-.animate-nav-sheen {
-  animation: navSheen 2.8s ease-in-out infinite;
-}
-
-/* Slow shifting gradient text — used on the Rewards label when alert is on */
-@keyframes navLabelShimmer {
-  0%   { background-position: 0% 50%; }
-  100% { background-position: 200% 50%; }
-}
-.animate-nav-label-shimmer {
-  background-size: 200% 100%;
-  animation: navLabelShimmer 3.6s linear infinite;
-}
 .mega-wrap {
   position: relative;
   overflow: hidden;

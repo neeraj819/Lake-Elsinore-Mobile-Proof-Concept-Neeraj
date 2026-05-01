@@ -83,7 +83,7 @@ export function MobileAppShell({ children }: { children: React.ReactNode }) {
           <NavItem href="/" icon={<Home />} label="Home" current={location} />
           <NavItem href="/tables" icon={<LayoutGrid />} label="Tables" current={location} />
           <NavItem href="/food" icon={<UtensilsCrossed />} label="Eat" current={location} />
-          <NavItem href="/rewards" icon={<Award />} label="Rewards" current={location} alert />
+          <NavItem href="/rewards" icon={<Award />} label="Rewards" current={location} />
           <NavItem href="/profile" icon={<User />} label="Profile" current={location} />
         </div>
       </div>
@@ -91,54 +91,15 @@ export function MobileAppShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function NavItem({
-  href,
-  icon,
-  label,
-  current,
-  alert = false,
-}: {
-  href: string;
-  icon: React.ReactNode;
-  label: string;
-  current: string;
-  alert?: boolean;
-}) {
+function NavItem({ href, icon, label, current }: { href: string; icon: React.ReactNode; label: string; current: string }) {
   const isActive = current === href;
-  // When alert is on, the entire button is wrapped in one animated gold
-  // gradient pill — icon + label sit on top in dark ink for contrast.
-  const alertTextColor = alert ? 'text-[hsl(var(--ink))]' : '';
   return (
     <Link href={href}>
-      <button
-        aria-label={alert ? `${label} — new activity` : label}
-        className={`relative flex flex-col items-center justify-center w-16 h-full gap-1 transition-colors ${
-          alert ? alertTextColor : isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
-        }`}
-      >
-        {/* One unified gold gradient pill behind the entire button */}
-        {alert && (
-          <span
-            aria-hidden
-            className="absolute inset-x-1 top-1.5 bottom-2 rounded-full pointer-events-none animate-nav-label-shimmer shadow-[0_4px_18px_-4px_hsl(45_100%_55%/_0.55)]"
-            style={{
-              backgroundImage:
-                "linear-gradient(120deg, hsl(40 90% 42%) 0%, hsl(var(--gold)) 25%, hsl(48 100% 78%) 50%, hsl(var(--gold)) 75%, hsl(40 90% 42%) 100%)",
-            }}
-          />
-        )}
-
-        <div className={`relative [&>svg]:w-5 [&>svg]:h-5 ${isActive && !alert ? '[&>svg]:fill-primary/20' : ''}`}>
-          <span className="relative inline-block">{icon}</span>
-          {alert && (
-            <span aria-hidden className="absolute -top-1.5 -right-2 flex w-3 h-3 pointer-events-none">
-              <span className="absolute inset-0 rounded-full bg-[hsl(var(--blood))] opacity-75 animate-ping" />
-              <span className="relative inline-flex w-3 h-3 rounded-full bg-[hsl(var(--blood))] ring-2 ring-[hsl(var(--gold))]" />
-            </span>
-          )}
+      <button className={`flex flex-col items-center justify-center w-16 h-full gap-1 transition-colors ${isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}>
+        <div className={`[&>svg]:w-5 [&>svg]:h-5 ${isActive ? '[&>svg]:fill-primary/20' : ''}`}>
+          {icon}
         </div>
-
-        <span className={`relative text-[10px] ${alert ? 'font-bold' : 'font-medium'}`}>{label}</span>
+        <span className="text-[10px] font-medium">{label}</span>
       </button>
     </Link>
   );
