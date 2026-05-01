@@ -312,21 +312,21 @@ function ShopTeaser() {
         <div
           className="
             relative overflow-hidden rounded-2xl text-white
-            bg-gradient-to-br from-[hsl(220_60%_8%)] via-[hsl(var(--ink))] to-[hsl(220_70%_10%)]
+            bg-gradient-to-br from-[hsl(218_55%_22%)] via-[hsl(var(--navy))] to-[hsl(220_60%_18%)]
             animate-tile-gradient
             transition-[transform,box-shadow] duration-150 ease-out will-change-transform
             translate-y-0 group-hover:-translate-y-0.5 group-active:translate-y-[3px] group-active:scale-[0.985]
           "
           style={{
             boxShadow:
-              "0 6px 0 -1px hsl(220 70% 3%), 0 14px 26px -10px hsl(0 0% 0% / 0.6), inset 0 1px 0 hsl(0 0% 100% / 0.07)",
+              "0 6px 0 -1px hsl(220 60% 8%), 0 14px 26px -10px hsl(0 0% 0% / 0.55), inset 0 1px 0 hsl(0 0% 100% / 0.12)",
           }}
         >
           {/* Pulsing gold edge ring */}
           <div
             aria-hidden
             className="absolute inset-0 rounded-2xl pointer-events-none animate-tile-edge-glow"
-            style={{ boxShadow: "inset 0 0 0 1px hsl(var(--gold) / 0.4)" }}
+            style={{ boxShadow: "inset 0 0 0 1px hsl(var(--gold) / 0.55)" }}
           />
           {/* Continuous diagonal gold shine sweep */}
           <div
