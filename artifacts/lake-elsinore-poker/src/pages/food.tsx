@@ -1,12 +1,15 @@
 import { foodMenu } from "@/lib/mockData";
 import { useAppState } from "@/lib/AppStateContext";
 import { Plus, ShoppingBag, Coffee, BellRing, ArrowUpRight } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useState } from "react";
+import cjsHeroBg from "@/assets/cjs-hero-bg.png";
+import cjsLogo from "@/assets/cjs-logo.png";
 
 export default function Food() {
   const { cart, addToCart, clearCart } = useAppState();
   const [orderSent, setOrderSent] = useState(false);
+  const reduceMotion = useReducedMotion();
 
   const cartTotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -21,11 +24,78 @@ export default function Food() {
 
   return (
     <div className="flex flex-col min-h-full pb-32">
-      <div className="px-5 pt-6 pb-6">
-        <div className="flex items-center gap-3 mb-3">
+      {/* HERO — atmospheric sports bar backdrop with reformatted CJ's logo as a framed plaque */}
+      <div className="relative h-[320px] overflow-hidden">
+        {/* AI-generated atmospheric backdrop */}
+        <img
+          src={cjsHeroBg}
+          aria-hidden
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover scale-110"
+          style={{ objectPosition: "30% 50%" }}
+        />
+        {/* Soft vignette to settle the photo */}
+        <div
+          aria-hidden
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse at 50% 55%, hsl(0 0% 0% / 0.35) 0%, hsl(0 0% 0% / 0.55) 100%)",
+          }}
+        />
+        {/* Bottom fade-to-page so the hero blends seamlessly into the dark page */}
+        <div
+          aria-hidden
+          className="absolute inset-x-0 bottom-0 h-36"
+          style={{
+            background:
+              "linear-gradient(180deg, transparent 0%, hsl(var(--background) / 0.85) 60%, hsl(var(--background)) 100%)",
+          }}
+        />
+        {/* Top eyebrow */}
+        <div className="absolute top-6 left-5 right-5 z-20 flex items-center gap-3">
           <div className="rule-gold h-[2px] w-8" />
-          <p className="eyebrow text-[hsl(var(--gold))]">Table Service</p>
+          <p className="eyebrow text-[hsl(var(--gold))] drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
+            Table Service
+          </p>
         </div>
+
+        {/* CJ's logo presented as a framed signage plaque hanging over the bar */}
+        <div className="absolute inset-0 z-10 flex items-center justify-center px-6 pt-4">
+          <motion.div
+            className="relative rounded-xl overflow-hidden"
+            initial={{ opacity: 1, y: 0 }}
+            animate={reduceMotion ? { y: 0 } : { y: [0, -3, 0] }}
+            transition={
+              reduceMotion
+                ? { duration: 0 }
+                : { duration: 5, repeat: Infinity, ease: "easeInOut" }
+            }
+            style={{
+              boxShadow:
+                "0 18px 40px -8px rgba(0,0,0,0.85), 0 0 0 1px hsl(var(--gold) / 0.45), 0 0 32px hsl(var(--gold) / 0.18)",
+            }}
+          >
+            <img
+              src={cjsLogo}
+              alt="CJ's Sports Grill & Turf Club"
+              className="block w-full max-w-[280px] h-auto"
+              draggable={false}
+            />
+            {/* Inner edge highlight to make the plaque feel premium */}
+            <div
+              aria-hidden
+              className="absolute inset-0 pointer-events-none rounded-xl"
+              style={{
+                boxShadow: "inset 0 1px 0 hsl(0 0% 100% / 0.08), inset 0 -1px 0 hsl(0 0% 0% / 0.5)",
+              }}
+            />
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Headline — sits flush under the hero */}
+      <div className="px-5 -mt-4 pb-6 relative z-20">
         <h2 className="font-serif text-5xl text-white leading-[0.95] tracking-tight">
           Order to<br /><em className="italic font-normal text-[hsl(var(--gold))]">Your Seat.</em>
         </h2>
