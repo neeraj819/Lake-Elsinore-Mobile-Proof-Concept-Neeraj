@@ -1,13 +1,13 @@
 import React, { useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { Home, List, LayoutGrid, Award, User, Bell, Calendar, Coffee, Tag, MessageSquare, ChevronLeft } from "lucide-react";
+import { Home, List, LayoutGrid, Award, User, UtensilsCrossed, ChevronLeft } from "lucide-react";
 import { useAppState } from "@/lib/AppStateContext";
 import { AnimatePresence, motion } from "framer-motion";
 import logoUrl from "@/assets/lake-elsinore-logo.png";
 
 export function MobileAppShell({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
-  const isMainTab = ["/", "/waitlist", "/tables", "/rewards", "/profile"].includes(location);
+  const isMainTab = ["/", "/food", "/tables", "/rewards", "/profile"].includes(location);
 
   // Force dark mode on body
   useEffect(() => {
@@ -58,11 +58,14 @@ export function MobileAppShell({ children }: { children: React.ReactNode }) {
           </AnimatePresence>
         </div>
 
-        {/* Floating Action Button */}
+        {/* Floating Action Button — quick path to the live waitlist */}
         {location === "/" && (
           <div className="absolute bottom-24 right-4 z-50">
-            <Link href="/waitlist">
-              <button className="bg-primary text-primary-foreground rounded-full w-14 h-14 flex items-center justify-center shadow-lg hover:scale-105 transition-transform">
+            <Link href="/tables?tab=waitlist">
+              <button
+                aria-label="Join a waitlist"
+                className="bg-primary text-primary-foreground rounded-full w-14 h-14 flex items-center justify-center shadow-lg hover:scale-105 transition-transform"
+              >
                 <List className="w-6 h-6" />
               </button>
             </Link>
@@ -72,8 +75,8 @@ export function MobileAppShell({ children }: { children: React.ReactNode }) {
         {/* Bottom Navigation */}
         <div className="absolute bottom-0 w-full h-20 bg-card/90 backdrop-blur-xl border-t border-border flex items-center justify-around px-2 pb-safe z-50">
           <NavItem href="/" icon={<Home />} label="Home" current={location} />
-          <NavItem href="/waitlist" icon={<List />} label="Waitlist" current={location} />
           <NavItem href="/tables" icon={<LayoutGrid />} label="Tables" current={location} />
+          <NavItem href="/food" icon={<UtensilsCrossed />} label="Eat" current={location} />
           <NavItem href="/rewards" icon={<Award />} label="Rewards" current={location} />
           <NavItem href="/profile" icon={<User />} label="Profile" current={location} />
         </div>

@@ -46,7 +46,7 @@ export default function Home() {
 
       {/* Active Waitlist Banner — bold ink slab */}
       {waitlist ? (
-        <Link href="/waitlist">
+        <Link href="/tables?tab=waitlist">
           <div className="bg-[hsl(var(--blood))] text-white px-6 py-5 flex items-center justify-between cursor-pointer">
             <div>
               <p className="eyebrow opacity-80 mb-1">On the List · {waitlist.gameName}</p>
@@ -59,7 +59,7 @@ export default function Home() {
           </div>
         </Link>
       ) : (
-        <Link href="/waitlist">
+        <Link href="/tables?tab=waitlist">
           <div className="bg-[hsl(var(--gold))] text-black px-6 py-5 flex items-center justify-between cursor-pointer group">
             <div>
               <p className="eyebrow opacity-70 mb-1">Skip the host desk</p>
