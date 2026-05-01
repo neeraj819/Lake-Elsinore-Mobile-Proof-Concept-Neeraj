@@ -143,14 +143,6 @@ export default function Food() {
               "linear-gradient(180deg, transparent 0%, hsl(var(--background) / 0.85) 60%, hsl(var(--background)) 100%)",
           }}
         />
-        {/* Top eyebrow */}
-        <div className="absolute top-6 left-5 right-5 z-20 flex items-center gap-3">
-          <div className="rule-gold h-[2px] w-8" />
-          <p className="eyebrow text-[hsl(var(--gold))] drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
-            Table Service
-          </p>
-        </div>
-
         {/* CJ's logo presented as a framed signage plaque hanging over the bar */}
         <div className="absolute inset-0 z-10 flex items-center justify-center px-6 pt-4">
           <motion.div
