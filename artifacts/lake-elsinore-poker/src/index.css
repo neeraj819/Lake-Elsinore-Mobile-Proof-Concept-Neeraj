@@ -283,48 +283,6 @@
   animation: megaSheen 4.2s ease-in-out 1.6s infinite;
 }
 
-/* === Top Jackpot section animations === */
-/* Continuous diagonal sheen sweep across the gold featured slab */
-@keyframes jackpotSheen {
-  0%   { transform: translateX(-30%) skewX(-18deg); opacity: 0; }
-  10%  { opacity: 0.8; }
-  60%  { transform: translateX(420%) skewX(-18deg); opacity: 0; }
-  100% { transform: translateX(420%) skewX(-18deg); opacity: 0; }
-}
-.animate-jackpot-sheen {
-  animation: jackpotSheen 5.5s ease-in-out infinite;
-}
-
-/* Slower, more subtle sheen for the secondary jackpot tier rows */
-@keyframes jackpotSheenSlow {
-  0%   { transform: translateX(-40%) skewX(-18deg); opacity: 0; }
-  15%  { opacity: 0.9; }
-  60%  { transform: translateX(520%) skewX(-18deg); opacity: 0; }
-  100% { transform: translateX(520%) skewX(-18deg); opacity: 0; }
-}
-.animate-jackpot-sheen-slow {
-  animation: jackpotSheenSlow 9s ease-in-out infinite;
-}
-
-/* Pulsing ping ring on the live indicator dot */
-@keyframes jackpotLivePing {
-  0%   { transform: scale(1);   opacity: 0.85; }
-  80%  { transform: scale(2.4); opacity: 0; }
-  100% { transform: scale(2.4); opacity: 0; }
-}
-.animate-jackpot-live-ping {
-  animation: jackpotLivePing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-/* Respect prefers-reduced-motion for all jackpot loops */
-@media (prefers-reduced-motion: reduce) {
-  .animate-jackpot-sheen,
-  .animate-jackpot-sheen-slow,
-  .animate-jackpot-live-ping {
-    animation: none !important;
-  }
-}
-
 /* Custom scrollbar for webkit to keep it clean */
 ::-webkit-scrollbar {
   width: 6px;

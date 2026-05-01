@@ -1,8 +1,8 @@
 import { Link } from "wouter";
 import { useAppState } from "@/lib/AppStateContext";
 import { ArrowUpRight, Users, Coffee, Gift, MessageSquare, Bell, ShoppingBag, BedDouble, UtensilsCrossed } from "lucide-react";
-import { motion, useMotionValue, animate, useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { motion, useMotionValue, animate } from "framer-motion";
+import { useEffect, useState } from "react";
 import logoUrl from "@/assets/lake-elsinore-logo.png";
 import shopProduct0 from "@/assets/shop/product-0.png";
 import shopProduct1 from "@/assets/shop/product-1.png";
@@ -533,51 +533,33 @@ function BadBeatJackpot() {
         </motion.div>
       </div>
 
-      {/* Featured tier — Hold'em (gold slab, animated $ with live tick + sheen) */}
+      {/* Featured tier — Hold'em (gold slab, animated $) */}
       <motion.div
-        className="relative overflow-hidden bg-[hsl(var(--gold))] text-black px-6 py-7"
+        className="bg-[hsl(var(--gold))] text-black px-6 py-7"
         initial={{ y: 16 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.5, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
       >
-        {/* Continuous diagonal gold sheen sweep, subtle on the gold slab */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div
-            className="absolute inset-y-0 -left-1/3 w-1/3 animate-jackpot-sheen"
-            style={{
-              background:
-                "linear-gradient(100deg, transparent 0%, rgba(255,255,255,0) 30%, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0) 70%, transparent 100%)",
-              mixBlendMode: "overlay",
-            }}
-          />
-        </div>
-
-        <div className="relative flex items-center justify-between mb-2">
-          <div className="flex items-center gap-2">
-            <span aria-hidden className="relative inline-flex w-2 h-2">
-              <span className="absolute inset-0 rounded-full bg-[hsl(var(--blood))] animate-jackpot-live-ping" />
-              <span className="relative w-2 h-2 rounded-full bg-[hsl(var(--blood))]" />
-            </span>
-            <p className="eyebrow opacity-80">Live · Top Jackpot</p>
-          </div>
+        <div className="flex items-center justify-between mb-2">
+          <p className="eyebrow opacity-70">Top Jackpot</p>
           <p className="font-mono text-[10px] opacity-60">01 / 04</p>
         </div>
-        <div className="relative flex items-end justify-between gap-4">
+        <div className="flex items-end justify-between gap-4">
           <h4 className="font-serif text-4xl leading-none">Hold'em</h4>
           <p className="font-serif text-5xl leading-none tracking-tight tabular-nums">
-            $<InViewCount to={75000} delay={0.55} duration={1.2} live />
+            $<InViewCount to={75000} delay={0.55} duration={1.2} />
           </p>
         </div>
-        <p className="relative mt-4 pt-4 border-t border-black/15 text-xs leading-relaxed">
+        <p className="mt-4 pt-4 border-t border-black/15 text-xs leading-relaxed">
           <span className="font-bold uppercase tracking-wider">Qualifier · </span>
           4 of a kind beaten or better. Both hole cards must play.
         </p>
       </motion.div>
 
-      {/* Other tiers — also tick live, slightly different cadences so they don't sync */}
-      <JackpotRow num="02" game="Omaha Hi/Lo" amount={35000} qualifier="4 Queens beaten or better" tone="bone" delay={0.55} liveMinMs={5500} liveMaxMs={11000} />
-      <JackpotRow num="03" game="PLO" amount={25000} qualifier="4 Queens beaten or better" tone="navy" delay={0.65} liveMinMs={6000} liveMaxMs={12500} />
-      <JackpotRow num="04" game="Stud" amount={15000} qualifier="4 of a kind beaten or better" tone="ink" delay={0.75} liveMinMs={7000} liveMaxMs={14000} />
+      {/* Other tiers */}
+      <JackpotRow num="02" game="Omaha Hi/Lo" amount={35000} qualifier="4 Queens beaten or better" tone="bone" delay={0.55} />
+      <JackpotRow num="03" game="PLO" amount={25000} qualifier="4 Queens beaten or better" tone="navy" delay={0.65} />
+      <JackpotRow num="04" game="Stud" amount={15000} qualifier="4 of a kind beaten or better" tone="ink" delay={0.75} />
 
       {/* Disclaimer */}
       <motion.div
@@ -615,8 +597,6 @@ function JackpotRow({
   qualifier,
   tone,
   delay,
-  liveMinMs,
-  liveMaxMs,
 }: {
   num: string;
   game: string;
@@ -624,8 +604,6 @@ function JackpotRow({
   qualifier: string;
   tone: "bone" | "navy" | "ink";
   delay: number;
-  liveMinMs?: number;
-  liveMaxMs?: number;
 }) {
   const toneClass = {
     bone: "bg-[hsl(var(--bone))] text-black",
@@ -634,46 +612,24 @@ function JackpotRow({
   }[tone];
   const subtleColor = tone === "bone" ? "opacity-60" : "opacity-65";
   const ruleColor = tone === "bone" ? "border-black/15" : "border-white/15";
-  const sheenColor =
-    tone === "bone"
-      ? "rgba(0,0,0,0.08)"
-      : "rgba(255,255,255,0.18)";
 
   return (
     <motion.div
-      className={`${toneClass} px-6 py-5 relative overflow-hidden`}
+      className={`${toneClass} px-6 py-5`}
       initial={{ y: 16 }}
       animate={{ y: 0 }}
       transition={{ duration: 0.5, delay, ease: [0.16, 1, 0.3, 1] }}
     >
-      {/* Subtle continuous sheen — slower than the gold slab so each row feels distinct */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div
-          className="absolute inset-y-0 -left-1/3 w-1/4 animate-jackpot-sheen-slow"
-          style={{
-            background: `linear-gradient(100deg, transparent 0%, transparent 30%, ${sheenColor} 50%, transparent 70%, transparent 100%)`,
-          }}
-        />
-      </div>
-
-      <div className="relative flex items-end justify-between gap-4">
+      <div className="flex items-end justify-between gap-4">
         <div>
           <p className={`font-mono text-[10px] mb-1 ${subtleColor}`}>{num}</p>
           <h4 className="font-serif text-2xl leading-none">{game}</h4>
         </div>
         <p className="font-serif text-3xl leading-none tracking-tight tabular-nums">
-          $
-          <InViewCount
-            to={amount}
-            delay={delay + 0.1}
-            duration={1.2}
-            live
-            liveMinTickMs={liveMinMs}
-            liveMaxTickMs={liveMaxMs}
-          />
+          $<InViewCount to={amount} delay={delay + 0.1} duration={1.2} />
         </p>
       </div>
-      <p className={`relative mt-3 pt-3 border-t ${ruleColor} text-[11px] leading-relaxed ${subtleColor}`}>
+      <p className={`mt-3 pt-3 border-t ${ruleColor} text-[11px] leading-relaxed ${subtleColor}`}>
         <span className="font-bold uppercase tracking-wider">Qualifier · </span>
         {qualifier}
       </p>
@@ -684,36 +640,23 @@ function JackpotRow({
 /* InViewCount — animates an integer from 0 to `to` on mount with optional delay.
    Defensive: renders the final value immediately as a fallback so the number is
    never blank if framer-motion's rAF is throttled (common in inactive iframes).
-   The count-up is purely polish that overrides the displayed value if it runs.
-
-   When `live` is true, the value also ticks up by small random increments at
-   random intervals (4–9s) to simulate a progressive jackpot growing as hands are
-   played. Disabled when prefers-reduced-motion is set. */
+   The count-up is purely polish that overrides the displayed value if it runs. */
 function InViewCount({
   to,
   delay = 0,
   duration = 1.2,
-  live = false,
-  liveMinTickMs = 4000,
-  liveMaxTickMs = 9000,
 }: {
   to: number;
   delay?: number;
   duration?: number;
-  live?: boolean;
-  liveMinTickMs?: number;
-  liveMaxTickMs?: number;
 }) {
   const mv = useMotionValue(0);
   const [display, setDisplay] = useState(() => to.toLocaleString());
-  const reduceMotion = useReducedMotion();
-  const currentValueRef = useRef(to);
 
   useEffect(() => {
     // Reset to 0 then animate up. If rAF is throttled this never runs visibly,
     // and the initial display value (final number) remains correct.
     setDisplay("0");
-    currentValueRef.current = to;
     const controls = animate(mv, to, {
       duration,
       delay,
@@ -732,49 +675,6 @@ function InViewCount({
       window.clearTimeout(safety);
     };
   }, [to, delay, duration, mv]);
-
-  // Periodic live tick — small random nudges to simulate a growing jackpot.
-  // Increment is scaled to ~0.04% of the base so it feels organic across tiers.
-  useEffect(() => {
-    if (!live || reduceMotion) return;
-    let active = true;
-    let timer: number | undefined;
-    let currentCtrl: ReturnType<typeof animate> | undefined;
-
-    const minInc = Math.max(1, Math.floor(to * 0.0001));
-    const maxInc = Math.max(minInc + 4, Math.floor(to * 0.0006));
-    // Defensive: ensure max > min so the random math is well-defined.
-    const safeMin = Math.max(500, liveMinTickMs);
-    const safeMax = Math.max(safeMin + 500, liveMaxTickMs);
-
-    const scheduleNext = () => {
-      const wait =
-        Math.floor(Math.random() * (safeMax - safeMin)) + safeMin;
-      timer = window.setTimeout(() => {
-        if (!active) return;
-        const inc = Math.floor(Math.random() * (maxInc - minInc + 1)) + minInc;
-        const next = currentValueRef.current + inc;
-        currentValueRef.current = next;
-        currentCtrl = animate(mv, next, {
-          duration: 0.9,
-          ease: "easeOut",
-          onUpdate: (latest) => setDisplay(Math.round(latest).toLocaleString()),
-          onComplete: () => setDisplay(next.toLocaleString()),
-        });
-        scheduleNext();
-      }, wait);
-    };
-
-    // Wait until the initial mount-up animation likely finishes before the first tick.
-    const initialDelay = (delay + duration) * 1000 + 600;
-    timer = window.setTimeout(scheduleNext, initialDelay);
-
-    return () => {
-      active = false;
-      if (timer !== undefined) window.clearTimeout(timer);
-      currentCtrl?.stop();
-    };
-  }, [live, reduceMotion, to, delay, duration, mv, liveMinTickMs, liveMaxTickMs]);
 
   return <span>{display}</span>;
 }
