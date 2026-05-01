@@ -162,7 +162,7 @@ export default function Food() {
             <img
               src={cjsLogo}
               alt="CJ's Sports Grill & Turf Club"
-              className="block w-full max-w-[280px] h-auto"
+              className="block w-full max-w-[230px] h-auto"
               draggable={false}
             />
             {/* Inner edge highlight to make the plaque feel premium */}
