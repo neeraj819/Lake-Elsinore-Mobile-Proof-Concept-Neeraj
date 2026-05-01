@@ -109,18 +109,49 @@ function NavItem({
     <Link href={href}>
       <button
         aria-label={alert ? `${label} — new activity` : label}
-        className={`flex flex-col items-center justify-center w-16 h-full gap-1 transition-colors ${isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}
+        className={`relative flex flex-col items-center justify-center w-16 h-full gap-1 transition-colors ${isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}
       >
+        {/* Gold sheen sweep — only when alert is on */}
+        {alert && (
+          <span aria-hidden className="absolute inset-x-1 top-2 bottom-3 overflow-hidden pointer-events-none">
+            <span className="absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-[hsl(var(--gold))]/45 to-transparent animate-nav-sheen" />
+          </span>
+        )}
+
         <div className={`relative [&>svg]:w-5 [&>svg]:h-5 ${isActive ? '[&>svg]:fill-primary/20' : ''}`}>
-          {icon}
+          {/* Soft gold glow halo behind the icon when alert is on */}
           {alert && (
-            <span aria-hidden className="absolute -top-1 -right-1.5 flex w-2 h-2 pointer-events-none">
+            <span
+              aria-hidden
+              className="absolute inset-0 -m-1.5 rounded-full pointer-events-none"
+              style={{
+                background:
+                  "radial-gradient(circle, hsl(var(--gold) / 0.35) 0%, transparent 65%)",
+              }}
+            />
+          )}
+          <span className="relative inline-block">{icon}</span>
+          {alert && (
+            <span aria-hidden className="absolute -top-1.5 -right-2 flex w-3 h-3 pointer-events-none">
               <span className="absolute inset-0 rounded-full bg-[hsl(var(--blood))] opacity-75 animate-ping" />
-              <span className="relative inline-flex w-2 h-2 rounded-full bg-[hsl(var(--blood))] ring-1 ring-[hsl(var(--card))]" />
+              <span className="relative inline-flex w-3 h-3 rounded-full bg-[hsl(var(--blood))] ring-2 ring-[hsl(var(--card))]" />
             </span>
           )}
         </div>
-        <span className="text-[10px] font-medium">{label}</span>
+
+        {alert ? (
+          <span
+            className="text-[10px] font-bold bg-clip-text text-transparent animate-nav-label-shimmer"
+            style={{
+              backgroundImage:
+                "linear-gradient(90deg, hsl(var(--gold)) 0%, hsl(var(--bone)) 35%, hsl(var(--gold)) 65%, hsl(var(--bone)) 100%)",
+            }}
+          >
+            {label}
+          </span>
+        ) : (
+          <span className="text-[10px] font-medium">{label}</span>
+        )}
       </button>
     </Link>
   );
