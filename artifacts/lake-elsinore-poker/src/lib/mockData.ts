@@ -6,13 +6,34 @@ export const waitlistData = [
   { id: "limit", game: "4/8 Limit", waiting: 1, eta: 5, activeTables: 2 },
 ];
 
-export const tablesData = [
-  { id: "t1", number: 1, game: "1/2 NL Hold'em", seatsOpen: 0, players: 9, status: "Full" },
-  { id: "t2", number: 2, game: "1/2 NL Hold'em", seatsOpen: 2, players: 7, status: "Open" },
-  { id: "t3", number: 3, game: "2/5 NL Hold'em", seatsOpen: 0, players: 9, status: "Full" },
-  { id: "t4", number: 4, game: "5/5 PLO", seatsOpen: 1, players: 8, status: "Open" },
-  { id: "t5", number: 5, game: "Tournament", seatsOpen: 0, players: 9, status: "Full" },
-  { id: "t6", number: 6, game: "1/2 NL Hold'em", seatsOpen: 9, players: 0, status: "Starting Soon" },
+export type TableCategory = "poker" | "specialty";
+
+export type TableEntry = {
+  id: string;
+  number: number;
+  game: string;
+  seatsOpen: number;
+  players: number;
+  status: "Open" | "Full" | "Starting Soon";
+  maxSeats: number;
+  category: TableCategory;
+};
+
+export const tablesData: TableEntry[] = [
+  // Poker room
+  { id: "t1", number: 1, game: "1/2 NL Hold'em", seatsOpen: 0, players: 9, status: "Full", maxSeats: 9, category: "poker" },
+  { id: "t2", number: 2, game: "1/2 NL Hold'em", seatsOpen: 2, players: 7, status: "Open", maxSeats: 9, category: "poker" },
+  { id: "t3", number: 3, game: "2/5 NL Hold'em", seatsOpen: 0, players: 9, status: "Full", maxSeats: 9, category: "poker" },
+  { id: "t4", number: 4, game: "5/5 PLO", seatsOpen: 1, players: 8, status: "Open", maxSeats: 9, category: "poker" },
+  { id: "t5", number: 5, game: "Tournament", seatsOpen: 0, players: 9, status: "Full", maxSeats: 9, category: "poker" },
+  { id: "t6", number: 6, game: "1/2 NL Hold'em", seatsOpen: 9, players: 0, status: "Starting Soon", maxSeats: 9, category: "poker" },
+  // Specialty / house-banked games
+  { id: "t7", number: 7, game: "Ultimate Texas Hold'em", seatsOpen: 3, players: 4, status: "Open", maxSeats: 7, category: "specialty" },
+  { id: "t8", number: 8, game: "Blazing 7s Blackjack", seatsOpen: 0, players: 7, status: "Full", maxSeats: 7, category: "specialty" },
+  { id: "t9", number: 9, game: "Let It Ride", seatsOpen: 2, players: 5, status: "Open", maxSeats: 7, category: "specialty" },
+  { id: "t10", number: 10, game: "Spanish 21", seatsOpen: 1, players: 6, status: "Open", maxSeats: 7, category: "specialty" },
+  { id: "t11", number: 11, game: "Crazy 4 Poker", seatsOpen: 7, players: 0, status: "Starting Soon", maxSeats: 7, category: "specialty" },
+  { id: "t12", number: 12, game: "Three Card Poker", seatsOpen: 4, players: 3, status: "Open", maxSeats: 7, category: "specialty" },
 ];
 
 export const tournamentsData = [

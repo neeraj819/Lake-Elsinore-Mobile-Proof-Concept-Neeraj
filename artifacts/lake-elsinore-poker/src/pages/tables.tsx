@@ -5,7 +5,7 @@ import { useAppState } from "@/lib/AppStateContext";
 import { Users, Clock, X, ArrowUpRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-const filters = ["All", "No Limit", "PLO", "Limit", "Tournaments"];
+const filters = ["All", "No Limit", "PLO", "Limit", "Tournaments", "Specialty"];
 
 type Tab = "floor" | "waitlist";
 
@@ -38,6 +38,7 @@ export default function Tables() {
     if (activeFilter === "PLO" && t.game.includes("PLO")) return true;
     if (activeFilter === "Limit" && t.game === "4/8 Limit") return true;
     if (activeFilter === "Tournaments" && t.game.includes("Tournament")) return true;
+    if (activeFilter === "Specialty" && t.category === "specialty") return true;
     return false;
   });
 
@@ -175,19 +176,24 @@ function FloorView({
             key={table.id}
             className="bg-card border-l-4 border-[hsl(var(--gold))] flex items-center justify-between p-4"
           >
-            <div className="flex items-center gap-4">
-              <div className="w-14 h-14 bg-[hsl(var(--navy))] flex items-center justify-center">
+            <div className="flex items-center gap-4 min-w-0 flex-1">
+              <div className="w-14 h-14 bg-[hsl(var(--navy))] flex items-center justify-center shrink-0">
                 <span className="font-serif text-2xl text-[hsl(var(--gold))]">
                   {table.number}
                 </span>
               </div>
-              <div>
-                <h3 className="font-serif text-xl text-white leading-tight">{table.game}</h3>
-                <div className="flex items-center gap-3 mt-1.5 text-xs text-muted-foreground uppercase tracking-wider font-medium">
+              <div className="min-w-0">
+                <h3 className="font-serif text-xl text-white leading-tight truncate">{table.game}</h3>
+                <div className="flex items-center gap-2 mt-1.5 text-[10px] text-muted-foreground uppercase tracking-wider font-bold">
                   <span className="flex items-center gap-1">
-                    <Users className="w-3.5 h-3.5" />
-                    {table.players}/9
+                    <Users className="w-3 h-3" />
+                    <span className="font-mono tabular-nums">{table.players}/{table.maxSeats}</span>
                   </span>
+                  {table.category === "specialty" && (
+                    <span className="text-[hsl(var(--gold))]/85 border border-[hsl(var(--gold))]/40 px-1.5 py-px tracking-[0.14em]">
+                      Specialty
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
