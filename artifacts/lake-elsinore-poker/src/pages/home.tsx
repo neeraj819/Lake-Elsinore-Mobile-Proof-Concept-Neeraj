@@ -303,23 +303,86 @@ function ShopTeaser() {
     <div>
       <SectionHeader number="05" label="The Shop." rightLink={{ href: "/shop", label: "View all" }} />
 
-      {/* Hero CTA strip */}
-      <Link href="/shop" className="block">
-        <div className="bg-[hsl(var(--ink))] text-white px-5 py-5 flex items-center justify-between mb-3 group hover:bg-black transition-colors">
-          <div className="flex items-center gap-4">
-            <div className="bg-[hsl(var(--gold))] text-black w-10 h-10 flex items-center justify-center">
-              <ShoppingBag className="w-5 h-5" strokeWidth={2.25} />
+      {/* Hero CTA — tactile button with press physics, animated gradient + shine sweep */}
+      <Link
+        href="/shop"
+        aria-label="Outfit your run — shop the merch collection"
+        className="block group mb-3 select-none"
+      >
+        <div
+          className="
+            relative overflow-hidden rounded-2xl text-white
+            bg-gradient-to-br from-[hsl(220_60%_8%)] via-[hsl(var(--ink))] to-[hsl(220_70%_10%)]
+            animate-tile-gradient
+            transition-[transform,box-shadow] duration-150 ease-out will-change-transform
+            translate-y-0 group-hover:-translate-y-0.5 group-active:translate-y-[3px] group-active:scale-[0.985]
+          "
+          style={{
+            boxShadow:
+              "0 6px 0 -1px hsl(220 70% 3%), 0 14px 26px -10px hsl(0 0% 0% / 0.6), inset 0 1px 0 hsl(0 0% 100% / 0.07)",
+          }}
+        >
+          {/* Pulsing gold edge ring */}
+          <div
+            aria-hidden
+            className="absolute inset-0 rounded-2xl pointer-events-none animate-tile-edge-glow"
+            style={{ boxShadow: "inset 0 0 0 1px hsl(var(--gold) / 0.4)" }}
+          />
+          {/* Continuous diagonal gold shine sweep */}
+          <div
+            aria-hidden
+            className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none"
+          >
+            <div
+              className="absolute inset-y-0 -left-1/4 w-1/3 animate-tile-shine-loop"
+              style={{
+                background:
+                  "linear-gradient(90deg, transparent, hsl(var(--gold) / 0.22) 50%, transparent)",
+              }}
+            />
+          </div>
+
+          {/* Content */}
+          <div className="relative px-4 py-4 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              {/* Glassy gold icon chip */}
+              <div
+                className="bg-[hsl(var(--gold))] text-black w-10 h-10 flex items-center justify-center rounded-xl shrink-0 transition-transform duration-200 group-hover:rotate-[-4deg] group-active:scale-95"
+                style={{
+                  boxShadow:
+                    "inset 0 1px 0 hsl(0 0% 100% / 0.45), inset 0 -1px 0 hsl(0 0% 0% / 0.15), 0 4px 12px hsl(var(--gold) / 0.35)",
+                }}
+              >
+                <ShoppingBag className="w-5 h-5" strokeWidth={2.25} />
+              </div>
+              <div className="min-w-0">
+                <p className="font-serif text-lg leading-none">
+                  Outfit your{" "}
+                  <em className="italic font-normal text-[hsl(var(--gold))]">
+                    run.
+                  </em>
+                </p>
+                <p className="text-[10px] uppercase tracking-[0.14em] text-white/55 mt-1.5">
+                  Members save 10% · Pickup at host desk
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="font-serif text-lg leading-none">
-                Outfit your <em className="italic font-normal text-[hsl(var(--gold))]">run.</em>
-              </p>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-white/55 mt-1.5">
-                Members save 10% · Pickup at host desk
-              </p>
+
+            {/* Circular arrow chip — flips to solid gold on hover */}
+            <div
+              className="
+                relative w-8 h-8 rounded-full flex items-center justify-center shrink-0
+                bg-white/[0.06] border border-white/15
+                group-hover:bg-[hsl(var(--gold))] group-hover:border-[hsl(var(--gold))]
+                transition-colors duration-200
+              "
+            >
+              <ArrowUpRight
+                className="w-4 h-4 text-white/85 group-hover:text-black group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-all duration-200"
+                strokeWidth={2.5}
+              />
             </div>
           </div>
-          <ArrowUpRight className="w-5 h-5 text-white/60 group-hover:text-[hsl(var(--gold))] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-all" strokeWidth={2.5} />
         </div>
       </Link>
 
