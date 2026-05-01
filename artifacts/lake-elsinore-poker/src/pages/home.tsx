@@ -707,7 +707,6 @@ function DynamicFloorTile({
       iconRing: string;        // soft glow behind icon
       sweep: string;           // hover sweep gradient
       shineDirection: string;  // continuous shine sweep gradient
-      bar: string;             // bottom intensity bar
       shadowDefault: string;   // chunky 3D base shadow (raised)
       shadowHover: string;     // hover glow shadow (lifted + glow)
       shadowPress: string;     // active/press shadow (compressed)
@@ -726,7 +725,6 @@ function DynamicFloorTile({
       iconRing: "shadow-[0_0_24px_-2px_rgba(255,255,255,0.35)]",
       sweep: "from-transparent via-white/35 to-transparent",
       shineDirection: "from-transparent via-white/25 to-transparent",
-      bar: "bg-[hsl(var(--gold))]",
       shadowDefault:
         "0 6px 0 -1px hsl(0 70% 14%), 0 12px 24px -8px hsl(0 80% 30% / 0.65)",
       shadowHover:
@@ -747,7 +745,6 @@ function DynamicFloorTile({
       iconRing: "shadow-[0_0_24px_-2px_rgba(0,0,0,0.25)]",
       sweep: "from-transparent via-white/60 to-transparent",
       shineDirection: "from-transparent via-white/55 to-transparent",
-      bar: "bg-black",
       shadowDefault:
         "0 6px 0 -1px hsl(38 80% 28%), 0 12px 24px -8px hsl(40 90% 40% / 0.6)",
       shadowHover:
@@ -769,7 +766,6 @@ function DynamicFloorTile({
       iconRing: "shadow-[0_0_24px_-2px_hsl(45_100%_55%/_0.4)]",
       sweep: "from-transparent via-[hsl(var(--gold))]/40 to-transparent",
       shineDirection: "from-transparent via-[hsl(var(--gold))]/30 to-transparent",
-      bar: "bg-[hsl(var(--gold))]",
       shadowDefault:
         "0 6px 0 -1px hsl(220 70% 4%), 0 12px 24px -8px hsl(220 70% 12% / 0.7)",
       shadowHover:
@@ -791,7 +787,6 @@ function DynamicFloorTile({
       iconRing: "shadow-[0_0_24px_-2px_rgba(0,0,0,0.2)]",
       sweep: "from-transparent via-[hsl(var(--ink))]/15 to-transparent",
       shineDirection: "from-transparent via-white/70 to-transparent",
-      bar: "bg-[hsl(var(--ink))]",
       shadowDefault:
         "0 6px 0 -1px hsl(35 25% 60%), 0 12px 24px -8px hsl(35 30% 55% / 0.5)",
       shadowHover:
@@ -814,7 +809,7 @@ function DynamicFloorTile({
       <Link
         href={href}
         aria-label={`${label} — ${caption}. ${metricLabel} ${metric}${metricSuffix}.`}
-        className={`${p.text} animate-tile-gradient w-full aspect-square p-4 flex flex-col justify-between text-left relative overflow-hidden cursor-pointer block group focus:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))] focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-1 active:translate-y-1 active:duration-75 [box-shadow:var(--tile-shadow-default)] hover:[box-shadow:var(--tile-shadow-hover)] focus-visible:[box-shadow:var(--tile-shadow-hover)] active:[box-shadow:var(--tile-shadow-press)]`}
+        className={`${p.text} animate-tile-gradient rounded-2xl w-full aspect-square p-4 flex flex-col justify-between text-left relative overflow-hidden cursor-pointer block group focus:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))] focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-1 active:translate-y-1 active:duration-75 [box-shadow:var(--tile-shadow-default)] hover:[box-shadow:var(--tile-shadow-hover)] focus-visible:[box-shadow:var(--tile-shadow-hover)] active:[box-shadow:var(--tile-shadow-press)]`}
         style={
           {
             backgroundImage: p.gradient,
@@ -827,7 +822,7 @@ function DynamicFloorTile({
         {/* Pulsing tone-matched edge ring — appears on hover/focus */}
         <span
           aria-hidden
-          className={`absolute inset-0 pointer-events-none ring-2 ring-inset ${p.ringGlow} opacity-0 group-hover:animate-tile-edge-glow group-focus-visible:animate-tile-edge-glow`}
+          className={`absolute inset-0 rounded-2xl pointer-events-none ring-2 ring-inset ${p.ringGlow} opacity-0 group-hover:animate-tile-edge-glow group-focus-visible:animate-tile-edge-glow`}
         />
 
         {/* Top inner highlight — gives the "raised button" cap */}
@@ -941,18 +936,6 @@ function DynamicFloorTile({
           </span>
         </div>
 
-        {/* Bottom intensity bar — fills then drains continuously */}
-        <motion.div
-          aria-hidden
-          className={`absolute bottom-0 left-0 h-[3px] ${p.bar} pointer-events-none`}
-          initial={{ width: "8%" }}
-          animate={{ width: ["8%", "100%", "8%"] }}
-          transition={{
-            duration: 5 + index * 0.6,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        />
       </Link>
     </motion.div>
   );
