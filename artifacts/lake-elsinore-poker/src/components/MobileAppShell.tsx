@@ -111,9 +111,9 @@ function NavItem({
         aria-label={alert ? `${label} — new activity` : label}
         className={`relative flex flex-col items-center justify-center w-16 h-full gap-1 transition-colors ${isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}
       >
-        {/* Gold sheen sweep — only when alert is on */}
+        {/* Gold sheen sweep — only when alert is on, clipped to a pill shape */}
         {alert && (
-          <span aria-hidden className="absolute inset-x-1 top-2 bottom-3 overflow-hidden pointer-events-none">
+          <span aria-hidden className="absolute inset-x-1 top-2 bottom-3 overflow-hidden pointer-events-none rounded-full">
             <span className="absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-[hsl(var(--gold))]/45 to-transparent animate-nav-sheen" />
           </span>
         )}
