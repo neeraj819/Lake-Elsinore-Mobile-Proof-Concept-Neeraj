@@ -21,14 +21,62 @@ export const tournamentsData = [
   { id: "tr3", title: "Sunday Bounty", date: "Sunday, 12:00 PM", buyIn: "$100", chips: "15,000", levels: "20 min", prizePool: "$5,000 Est." },
 ];
 
-export const foodMenu = [
-  { id: "f1", category: "Sandwiches", name: "Club Sandwich", description: "Turkey, bacon, lettuce, tomato on sourdough", price: 14 },
-  { id: "f2", category: "Sandwiches", name: "BLT", description: "Classic bacon, lettuce, tomato", price: 12 },
-  { id: "f3", category: "Snacks", name: "Chicken Tenders", description: "With fries and ranch", price: 11 },
-  { id: "f4", category: "Snacks", name: "Mozzarella Sticks", description: "Marinara sauce", price: 9 },
-  { id: "f5", category: "Drinks", name: "Red Bull", description: "Energy Drink", price: 5 },
-  { id: "f6", category: "Drinks", name: "Coffee", description: "Fresh brewed", price: 3 },
-  { id: "f7", category: "Drinks", name: "Fiji Water", description: "Energy Drink", price: 5 },
+export type FoodTag = "popular" | "spicy" | "veg" | "gf" | "new";
+
+export type FoodItem = {
+  id: string;
+  category: string;
+  name: string;
+  description: string;
+  price: number;
+  prepTime?: string;
+  tags?: FoodTag[];
+};
+
+export const foodMenu: FoodItem[] = [
+  // STARTERS
+  { id: "f1", category: "Starters", name: "Chicken Tenders", description: "Hand-breaded, with fries and house ranch", price: 11, prepTime: "10 min", tags: ["popular"] },
+  { id: "f2", category: "Starters", name: "Mozzarella Sticks", description: "Crispy panko crust, marinara dipping sauce", price: 9, prepTime: "8 min", tags: ["veg"] },
+  { id: "f3", category: "Starters", name: "Buffalo Wings", description: "Eight wings tossed in spicy buffalo, blue cheese", price: 13, prepTime: "12 min", tags: ["spicy", "popular"] },
+  { id: "f4", category: "Starters", name: "Loaded Nachos", description: "House chips, melted cheddar, jalapeños, sour cream", price: 12, prepTime: "10 min", tags: ["veg"] },
+  { id: "f5", category: "Starters", name: "Pretzel Bites", description: "Warm bavarian pretzels, beer cheese dip", price: 8, prepTime: "6 min", tags: ["veg", "new"] },
+
+  // SANDWICHES & WRAPS
+  { id: "f6", category: "Sandwiches", name: "Club Sandwich", description: "Turkey, bacon, lettuce, tomato on toasted sourdough", price: 14, prepTime: "8 min", tags: ["popular"] },
+  { id: "f7", category: "Sandwiches", name: "BLT", description: "Thick-cut bacon, butter lettuce, vine tomato, garlic aioli", price: 12, prepTime: "6 min" },
+  { id: "f8", category: "Sandwiches", name: "Philly Cheesesteak", description: "Shaved ribeye, peppers, onions, provolone on a hoagie", price: 16, prepTime: "10 min", tags: ["popular"] },
+  { id: "f9", category: "Sandwiches", name: "Buffalo Chicken Wrap", description: "Crispy chicken, buffalo sauce, lettuce, ranch in a tortilla", price: 13, prepTime: "8 min", tags: ["spicy"] },
+  { id: "f10", category: "Sandwiches", name: "Reuben", description: "Slow-roasted corned beef, kraut, swiss, rye, russian dressing", price: 15, prepTime: "9 min" },
+
+  // BURGERS
+  { id: "f11", category: "Burgers", name: "The Elsinore", description: "Half-pound angus, cheddar, bacon, brioche, hand-cut fries", price: 17, prepTime: "12 min", tags: ["popular"] },
+  { id: "f12", category: "Burgers", name: "Smash Double", description: "Two thin patties, american cheese, pickles, special sauce", price: 15, prepTime: "10 min", tags: ["new"] },
+  { id: "f13", category: "Burgers", name: "Spicy Jalapeño Burger", description: "Pepper jack, fried jalapeños, chipotle aioli, fries", price: 16, prepTime: "12 min", tags: ["spicy"] },
+  { id: "f14", category: "Burgers", name: "Garden Burger", description: "House black bean patty, avocado, sprouts, multigrain bun", price: 14, prepTime: "10 min", tags: ["veg"] },
+
+  // SALADS & BOWLS
+  { id: "f15", category: "Salads", name: "Caesar Salad", description: "Romaine, parmesan, anchovy dressing, garlic croutons", price: 11, prepTime: "5 min", tags: ["veg"] },
+  { id: "f16", category: "Salads", name: "Cobb Salad", description: "Greens, grilled chicken, bacon, egg, blue cheese, avocado", price: 15, prepTime: "7 min", tags: ["gf"] },
+  { id: "f17", category: "Salads", name: "Ahi Poke Bowl", description: "Sushi-grade tuna, jasmine rice, avocado, edamame, ponzu", price: 18, prepTime: "8 min", tags: ["gf", "new"] },
+  { id: "f18", category: "Salads", name: "Quinoa Power Bowl", description: "Quinoa, kale, roasted vegetables, tahini dressing", price: 13, prepTime: "6 min", tags: ["veg", "gf"] },
+
+  // PIZZA & FLATBREADS
+  { id: "f19", category: "Pizza", name: "Margherita Flatbread", description: "Fresh mozzarella, basil, san marzano tomato, olive oil", price: 14, prepTime: "12 min", tags: ["veg", "popular"] },
+  { id: "f20", category: "Pizza", name: "Pepperoni Pizza", description: "Twelve-inch hand-tossed, double pepperoni, aged mozzarella", price: 16, prepTime: "14 min", tags: ["popular"] },
+  { id: "f21", category: "Pizza", name: "BBQ Chicken Pizza", description: "Smoked chicken, red onion, cilantro, tangy bbq sauce", price: 17, prepTime: "14 min" },
+
+  // SWEETS
+  { id: "f22", category: "Sweets", name: "Warm Brownie Sundae", description: "House brownie, vanilla bean ice cream, hot fudge, whipped", price: 9, prepTime: "5 min", tags: ["popular", "veg"] },
+  { id: "f23", category: "Sweets", name: "Cheesecake", description: "New York style, strawberry compote", price: 8, prepTime: "2 min", tags: ["veg"] },
+
+  // DRINKS
+  { id: "f24", category: "Drinks", name: "Fresh Brewed Coffee", description: "Locally roasted, free refills", price: 3, tags: ["popular"] },
+  { id: "f25", category: "Drinks", name: "Espresso", description: "Double shot, locally roasted beans", price: 4 },
+  { id: "f26", category: "Drinks", name: "Red Bull", description: "Original, sugar-free, or tropical", price: 5, tags: ["popular"] },
+  { id: "f27", category: "Drinks", name: "Fiji Water", description: "500ml chilled bottle", price: 5 },
+  { id: "f28", category: "Drinks", name: "Fountain Soda", description: "Coke, Diet Coke, Sprite, Dr Pepper · free refills", price: 4 },
+  { id: "f29", category: "Drinks", name: "Iced Tea", description: "Fresh-brewed black, sweet or unsweetened", price: 4 },
+  { id: "f30", category: "Drinks", name: "Fresh Squeezed Lemonade", description: "Real lemons, light cane sugar", price: 5, tags: ["new"] },
 ];
 
 export const promotionsData = [

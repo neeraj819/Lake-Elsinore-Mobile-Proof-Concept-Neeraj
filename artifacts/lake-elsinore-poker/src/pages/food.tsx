@@ -1,20 +1,111 @@
-import { foodMenu } from "@/lib/mockData";
+import { foodMenu, type FoodItem, type FoodTag } from "@/lib/mockData";
 import { useAppState } from "@/lib/AppStateContext";
-import { Plus, ShoppingBag, Coffee, BellRing, ArrowUpRight } from "lucide-react";
+import {
+  Plus,
+  ShoppingBag,
+  Coffee,
+  BellRing,
+  ArrowUpRight,
+  Search,
+  X,
+  Flame,
+  Leaf,
+  Sparkles,
+  Star,
+  Wheat,
+  Clock,
+  SearchX,
+} from "lucide-react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import cjsHeroBg from "@/assets/cjs-hero-bg.png";
 import cjsLogo from "@/assets/cjs-logo.png";
+
+// All tag pills use only brand tokens (gold / blood / bone) — no off-palette colors.
+// Promotional tags (popular, spicy, new) are saturated; dietary marks (veg, gf) are monochrome hairline pills.
+const TAG_META: Record<FoodTag, { label: string; icon: typeof Flame; classes: string }> = {
+  popular: {
+    label: "Popular",
+    icon: Star,
+    classes: "bg-[hsl(var(--gold))]/15 text-[hsl(var(--gold))] border border-[hsl(var(--gold))]/30",
+  },
+  spicy: {
+    label: "Spicy",
+    icon: Flame,
+    classes: "bg-[hsl(var(--blood))]/15 text-[hsl(var(--blood))] border border-[hsl(var(--blood))]/35",
+  },
+  new: {
+    label: "New",
+    icon: Sparkles,
+    classes: "bg-transparent text-[hsl(var(--gold))] border border-[hsl(var(--gold))]/55",
+  },
+  veg: {
+    label: "Veg",
+    icon: Leaf,
+    classes: "bg-white/[0.04] text-white/85 border border-white/20",
+  },
+  gf: {
+    label: "GF",
+    icon: Wheat,
+    classes: "bg-white/[0.04] text-white/85 border border-white/20",
+  },
+};
+
+function TagPill({ tag }: { tag: FoodTag }) {
+  const meta = TAG_META[tag];
+  const Icon = meta.icon;
+  return (
+    <span
+      className={`inline-flex items-center gap-1 ${meta.classes} text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded`}
+    >
+      <Icon className="w-3 h-3" strokeWidth={2.5} />
+      {meta.label}
+    </span>
+  );
+}
 
 export default function Food() {
   const { cart, addToCart, clearCart } = useAppState();
   const [orderSent, setOrderSent] = useState(false);
+  const [query, setQuery] = useState("");
   const reduceMotion = useReducedMotion();
+  const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const cartTotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
-  const categories = Array.from(new Set(foodMenu.map(item => item.category)));
+  const categories = useMemo(
+    () => Array.from(new Set(foodMenu.map((item) => item.category))),
+    []
+  );
+
+  const normalized = query.trim().toLowerCase();
+  const filteredMenu = useMemo<FoodItem[]>(() => {
+    if (!normalized) return foodMenu;
+    return foodMenu.filter(
+      (item) =>
+        item.name.toLowerCase().includes(normalized) ||
+        item.description.toLowerCase().includes(normalized) ||
+        item.category.toLowerCase().includes(normalized) ||
+        (item.tags ?? []).some((t) => TAG_META[t].label.toLowerCase().includes(normalized))
+    );
+  }, [normalized]);
+
+  const visibleCategories = useMemo(
+    () => categories.filter((c) => filteredMenu.some((i) => i.category === c)),
+    [categories, filteredMenu]
+  );
+
+  const countByCategory = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const c of categories) map[c] = foodMenu.filter((i) => i.category === c).length;
+    return map;
+  }, [categories]);
+
+  const scrollToCategory = (cat: string) => {
+    const el = sectionRefs.current[cat];
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const handleSendOrder = () => {
     setOrderSent(true);
@@ -101,7 +192,8 @@ export default function Food() {
         </h2>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 px-5 mb-8">
+      {/* Quick action tiles */}
+      <div className="grid grid-cols-2 gap-2 px-5 mb-6">
         <button className="tile-gold p-5 flex flex-col items-start gap-2 active:scale-[0.97] transition-transform">
           <Coffee className="w-6 h-6" strokeWidth={2.5} />
           <span className="font-serif text-xl">Drink Refill</span>
@@ -112,35 +204,154 @@ export default function Food() {
         </button>
       </div>
 
-      <div className="px-5 space-y-8">
-        {categories.map((category, ci) => (
-          <div key={category}>
-            <div className="flex items-baseline gap-3 mb-4">
-              <span className="font-mono text-xs text-[hsl(var(--gold))]">{String(ci + 1).padStart(2, "0")}</span>
-              <div className="rule-gold h-[2px] w-6 mb-1" />
-              <h3 className="font-serif text-2xl text-white">{category}</h3>
-            </div>
-            <div className="space-y-2">
-              {foodMenu.filter(item => item.category === category).map(item => (
-                <div key={item.id} className="bg-card border-l-4 border-[hsl(var(--gold))] p-4 flex justify-between items-start gap-4">
-                  <div className="flex-1 min-w-0">
-                    <h4 className="font-serif text-lg text-white mb-1 leading-tight">{item.name}</h4>
-                    <p className="text-xs text-muted-foreground line-clamp-2 mb-2">{item.description}</p>
-                    <p className="text-sm font-mono text-[hsl(var(--gold))]">${item.price}</p>
-                  </div>
-                  <button
-                    onClick={() => addToCart({ ...item, kind: "food" })}
-                    className="w-10 h-10 bg-[hsl(var(--gold))] text-black flex items-center justify-center hover:bg-[hsl(var(--gold))]/90 active:scale-95 transition-all shrink-0"
-                    aria-label={`Add ${item.name}`}
-                  >
-                    <Plus className="w-5 h-5" strokeWidth={2.5} />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
+      {/* Search input */}
+      <div className="px-5 mb-3">
+        <div className="relative">
+          <Search
+            className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none"
+            strokeWidth={2.25}
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search menu, tags, or category…"
+            aria-label="Search menu"
+            className="
+              w-full bg-card border border-border/60 rounded-xl
+              pl-11 pr-10 py-3 text-sm text-white placeholder:text-muted-foreground
+              focus:outline-none focus:border-[hsl(var(--gold))]/60 focus:ring-1 focus:ring-[hsl(var(--gold))]/30
+              transition-colors
+            "
+          />
+          {query && (
+            <button
+              onClick={() => setQuery("")}
+              aria-label="Clear search"
+              className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-full text-muted-foreground hover:text-white hover:bg-white/10 transition-colors"
+            >
+              <X className="w-4 h-4" strokeWidth={2.5} />
+            </button>
+          )}
+        </div>
+        {query && (
+          <p className="mt-2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground font-bold">
+            <span className="font-mono tabular-nums text-[hsl(var(--gold))]">{filteredMenu.length}</span>{" "}
+            {filteredMenu.length === 1 ? "result" : "results"} for "<span className="text-white normal-case font-normal tracking-normal">{query}</span>"
+          </p>
+        )}
       </div>
+
+      {/* Category chip nav — horizontal scroll, tap to scroll-to-section */}
+      {!query && (
+        <div className="-mx-5 mb-6 overflow-x-auto hide-scrollbar">
+          <div className="flex gap-2 px-5 pb-1">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => scrollToCategory(cat)}
+                className="
+                  shrink-0 inline-flex items-center gap-2 bg-card border border-border/60
+                  px-3.5 py-2 rounded-full
+                  text-xs font-bold uppercase tracking-wider text-white/85
+                  hover:border-[hsl(var(--gold))]/60 hover:text-[hsl(var(--gold))]
+                  active:scale-95 transition-all
+                "
+              >
+                {cat}
+                <span className="font-mono tabular-nums text-[10px] text-muted-foreground">
+                  {countByCategory[cat]}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Menu sections (or empty state) */}
+      {visibleCategories.length === 0 ? (
+        <div className="mx-5 mb-8 bg-card border border-border/60 rounded-2xl p-8 flex flex-col items-center text-center">
+          <div className="w-12 h-12 bg-white/5 rounded-full flex items-center justify-center mb-4">
+            <SearchX className="w-5 h-5 text-muted-foreground" strokeWidth={2} />
+          </div>
+          <p className="font-serif text-2xl text-white leading-tight mb-1">
+            No matches.
+          </p>
+          <p className="text-sm text-muted-foreground mb-5 max-w-[220px]">
+            Try a different keyword, or browse the full menu.
+          </p>
+          <button
+            onClick={() => setQuery("")}
+            className="bg-[hsl(var(--gold))] text-black px-5 py-2.5 text-xs font-bold uppercase tracking-wider rounded-full active:scale-95 transition-transform"
+          >
+            Clear search
+          </button>
+        </div>
+      ) : (
+        <div className="px-5 space-y-8">
+          {visibleCategories.map((category, ci) => {
+            const items = filteredMenu.filter((item) => item.category === category);
+            return (
+              <div
+                key={category}
+                ref={(el) => {
+                  sectionRefs.current[category] = el;
+                }}
+                className="scroll-mt-4"
+              >
+                <div className="flex items-baseline gap-3 mb-4">
+                  <span className="font-mono text-xs text-[hsl(var(--gold))]">
+                    {String(ci + 1).padStart(2, "0")}
+                  </span>
+                  <div className="rule-gold h-[2px] w-6 mb-1" />
+                  <h3 className="font-serif text-2xl text-white">{category}</h3>
+                  <span className="font-mono text-xs text-muted-foreground ml-auto">
+                    {items.length} {items.length === 1 ? "item" : "items"}
+                  </span>
+                </div>
+                <div className="space-y-2">
+                  {items.map((item) => (
+                    <div
+                      key={item.id}
+                      className="bg-card border-l-4 border-[hsl(var(--gold))] p-4 flex justify-between items-start gap-4 hover:bg-card/80 transition-colors"
+                    >
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2 mb-1">
+                          <h4 className="font-serif text-lg text-white leading-tight">
+                            {item.name}
+                          </h4>
+                          <span className="font-mono text-sm text-[hsl(var(--gold))] tabular-nums shrink-0">
+                            ${item.price}
+                          </span>
+                        </div>
+                        <p className="text-xs text-muted-foreground line-clamp-2 mb-2">
+                          {item.description}
+                        </p>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          {item.tags?.map((t) => <TagPill key={t} tag={t} />)}
+                          {item.prepTime && (
+                            <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground font-mono ml-auto">
+                              <Clock className="w-2.5 h-2.5" strokeWidth={2.5} />
+                              {item.prepTime}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => addToCart({ id: item.id, name: item.name, price: item.price, kind: "food" })}
+                        className="w-10 h-10 bg-[hsl(var(--gold))] text-black flex items-center justify-center rounded-lg hover:bg-[hsl(var(--gold))]/90 active:scale-90 transition-all shrink-0"
+                        aria-label={`Add ${item.name} to order`}
+                      >
+                        <Plus className="w-5 h-5" strokeWidth={2.5} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Cart bar */}
       <AnimatePresence>
