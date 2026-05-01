@@ -42,14 +42,20 @@ export function MobileAppShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        {/* Main Content Area */}
+        {/* Main Content Area
+            Note: page-transition wrapper intentionally does NOT animate opacity.
+            Iframes (e.g. the Replit canvas preview) frequently throttle rAF when
+            backgrounded, which can leave a motion.div stuck at its initial
+            opacity:0 state and make the entire page appear blank. We keep the
+            subtle y-translate as polish; the page is always visible regardless
+            of whether the animation actually runs. */}
         <div className="flex-1 overflow-y-auto pb-24 pt-safe hide-scrollbar relative">
           <AnimatePresence mode="wait">
             <motion.div
               key={location}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
+              initial={{ y: 8 }}
+              animate={{ y: 0 }}
+              exit={{ y: -4 }}
               transition={{ duration: 0.2 }}
               className="min-h-full"
             >

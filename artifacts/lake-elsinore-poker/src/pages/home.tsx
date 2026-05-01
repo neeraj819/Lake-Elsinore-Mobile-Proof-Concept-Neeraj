@@ -355,8 +355,8 @@ function ShopTeaserCard({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ y: 12 }}
+      animate={{ y: 0 }}
       transition={{ duration: 0.5, delay: 0.1 + index * 0.07, ease: [0.16, 1, 0.3, 1] }}
       className={`${toneBg[item.tone]} ${isLight ? "text-[hsl(var(--ink))]" : "text-white"} flex flex-col`}
     >
@@ -450,32 +450,32 @@ function BadBeatJackpot() {
 
         <motion.h3
           className="font-serif text-3xl leading-[0.95] mt-2 italic font-normal text-white"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          initial={{ y: 16 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 0.5, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
         >
           Bad Beat<br />Jackpot.
         </motion.h3>
 
-        {/* Splits — counters */}
+        {/* Splits — counters (always visible; subtle slide-in) */}
         <motion.div
           className="mt-6 pt-5 border-t border-white/20 grid grid-cols-3 gap-3 text-center"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 1 }}
+          initial={{ y: 12 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 0.4, delay: 0.45 }}
         >
-          <SplitCount pct={40} label="Losing Hand" delay={1.05} />
-          <SplitCount pct={20} label="Winning Hand" delay={1.2} />
-          <SplitCount pct={40} label="Table Share" delay={1.35} />
+          <SplitCount pct={40} label="Losing Hand" delay={0.5} />
+          <SplitCount pct={20} label="Winning Hand" delay={0.6} />
+          <SplitCount pct={40} label="Table Share" delay={0.7} />
         </motion.div>
       </div>
 
       {/* Featured tier — Hold'em (gold slab, animated $) */}
       <motion.div
         className="bg-[hsl(var(--gold))] text-black px-6 py-7"
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, delay: 0.9, ease: [0.16, 1, 0.3, 1] }}
+        initial={{ y: 16 }}
+        animate={{ y: 0 }}
+        transition={{ duration: 0.5, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
       >
         <div className="flex items-center justify-between mb-2">
           <p className="eyebrow opacity-70">Top Jackpot</p>
@@ -484,7 +484,7 @@ function BadBeatJackpot() {
         <div className="flex items-end justify-between gap-4">
           <h4 className="font-serif text-4xl leading-none">Hold'em</h4>
           <p className="font-serif text-5xl leading-none tracking-tight tabular-nums">
-            $<InViewCount to={75000} delay={1.1} duration={1.6} />
+            $<InViewCount to={75000} delay={0.55} duration={1.2} />
           </p>
         </div>
         <p className="mt-4 pt-4 border-t border-black/15 text-xs leading-relaxed">
@@ -494,16 +494,16 @@ function BadBeatJackpot() {
       </motion.div>
 
       {/* Other tiers */}
-      <JackpotRow num="02" game="Omaha Hi/Lo" amount={35000} qualifier="4 Queens beaten or better" tone="bone" delay={1.15} />
-      <JackpotRow num="03" game="PLO" amount={25000} qualifier="4 Queens beaten or better" tone="navy" delay={1.3} />
-      <JackpotRow num="04" game="Stud" amount={15000} qualifier="4 of a kind beaten or better" tone="ink" delay={1.45} />
+      <JackpotRow num="02" game="Omaha Hi/Lo" amount={35000} qualifier="4 Queens beaten or better" tone="bone" delay={0.55} />
+      <JackpotRow num="03" game="PLO" amount={25000} qualifier="4 Queens beaten or better" tone="navy" delay={0.65} />
+      <JackpotRow num="04" game="Stud" amount={15000} qualifier="4 of a kind beaten or better" tone="ink" delay={0.75} />
 
       {/* Disclaimer */}
       <motion.div
         className="bg-black text-white/55 px-6 py-5 border-t border-white/10"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.6, delay: 1.7 }}
+        initial={{ y: 8 }}
+        animate={{ y: 0 }}
+        transition={{ duration: 0.4, delay: 0.85 }}
       >
         <p className="font-bold tracking-[0.2em] uppercase text-[10px] text-[hsl(var(--gold))] mb-3">
           Please Gamble Responsibly · 1-800-GAMBLER · GEAR-001421
@@ -553,9 +553,9 @@ function JackpotRow({
   return (
     <motion.div
       className={`${toneClass} px-6 py-5`}
-      initial={{ opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, delay, ease: [0.16, 1, 0.3, 1] }}
+      initial={{ y: 16 }}
+      animate={{ y: 0 }}
+      transition={{ duration: 0.5, delay, ease: [0.16, 1, 0.3, 1] }}
     >
       <div className="flex items-end justify-between gap-4">
         <div>
@@ -575,7 +575,9 @@ function JackpotRow({
 }
 
 /* InViewCount — animates an integer from 0 to `to` on mount with optional delay.
-   Renders the final value as a fallback so the number is never blank. */
+   Defensive: renders the final value immediately as a fallback so the number is
+   never blank if framer-motion's rAF is throttled (common in inactive iframes).
+   The count-up is purely polish that overrides the displayed value if it runs. */
 function InViewCount({
   to,
   delay = 0,
@@ -586,16 +588,29 @@ function InViewCount({
   duration?: number;
 }) {
   const mv = useMotionValue(0);
-  const [display, setDisplay] = useState("0");
+  const [display, setDisplay] = useState(() => to.toLocaleString());
 
   useEffect(() => {
+    // Reset to 0 then animate up. If rAF is throttled this never runs visibly,
+    // and the initial display value (final number) remains correct.
+    setDisplay("0");
     const controls = animate(mv, to, {
       duration,
       delay,
       ease: [0.16, 1, 0.3, 1],
       onUpdate: (latest) => setDisplay(Math.round(latest).toLocaleString()),
+      onComplete: () => setDisplay(to.toLocaleString()),
     });
-    return () => controls.stop();
+    // Safety: snap to final after duration + delay + 500ms buffer in case rAF
+    // gets throttled mid-animation.
+    const safety = window.setTimeout(
+      () => setDisplay(to.toLocaleString()),
+      (delay + duration) * 1000 + 500,
+    );
+    return () => {
+      controls.stop();
+      window.clearTimeout(safety);
+    };
   }, [to, delay, duration, mv]);
 
   return <span>{display}</span>;
@@ -746,8 +761,8 @@ function DynamicFloorTile({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ y: 14 }}
+      animate={{ y: 0 }}
       transition={{ duration: 0.55, delay: 0.06 * index + 0.1, ease: [0.16, 1, 0.3, 1] }}
       whileHover={{ y: -3 }}
       whileTap={{ scale: 0.96 }}
