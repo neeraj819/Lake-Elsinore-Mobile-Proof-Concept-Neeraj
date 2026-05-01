@@ -83,7 +83,7 @@ export function MobileAppShell({ children }: { children: React.ReactNode }) {
           <NavItem href="/" icon={<Home />} label="Home" current={location} />
           <NavItem href="/tables" icon={<LayoutGrid />} label="Tables" current={location} />
           <NavItem href="/food" icon={<UtensilsCrossed />} label="Eat" current={location} />
-          <NavItem href="/rewards" icon={<Award />} label="Rewards" current={location} />
+          <NavItem href="/rewards" icon={<Award />} label="Rewards" current={location} badge={3} accent />
           <NavItem href="/profile" icon={<User />} label="Profile" current={location} />
         </div>
       </div>
@@ -91,16 +91,70 @@ export function MobileAppShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function NavItem({ href, icon, label, current }: { href: string; icon: React.ReactNode; label: string; current: string }) {
+function NavItem({
+  href,
+  icon,
+  label,
+  current,
+  badge,
+  accent = false,
+}: {
+  href: string;
+  icon: React.ReactNode;
+  label: string;
+  current: string;
+  badge?: number | string;
+  accent?: boolean;
+}) {
   const isActive = current === href;
+  // Accent gold tint only applies when NOT active so the active text-primary
+  // state can clearly take over for the focused tab.
+  const showAccentColor = accent && !isActive;
   return (
-    <Link href={href}>
-      <button className={`flex flex-col items-center justify-center w-16 h-full gap-1 transition-colors ${isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}>
-        <div className={`[&>svg]:w-5 [&>svg]:h-5 ${isActive ? '[&>svg]:fill-primary/20' : ''}`}>
+    <Link
+      href={href}
+      aria-label={badge !== undefined ? `${label}, ${badge} new` : label}
+      aria-current={isActive ? "page" : undefined}
+      className={`flex flex-col items-center justify-center w-16 h-full gap-1 transition-colors ${isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}
+    >
+      <div className="relative w-7 h-7 flex items-center justify-center">
+        {/* Animated rotating conic-gradient halo (only when accent=true) */}
+        {accent && (
+          <span
+            aria-hidden
+            className="absolute -inset-1 rounded-full opacity-70 blur-[2px] animate-nav-glow-spin pointer-events-none"
+            style={{
+              background:
+                "conic-gradient(from 0deg, hsl(var(--gold)) 0%, hsl(45 100% 75%) 25%, hsl(var(--blood)) 50%, hsl(45 100% 75%) 75%, hsl(var(--gold)) 100%)",
+            }}
+          />
+        )}
+        {/* Subtle dark disk so the icon stays legible on top of the halo */}
+        {accent && (
+          <span
+            aria-hidden
+            className="absolute inset-0 rounded-full bg-card pointer-events-none"
+          />
+        )}
+        {/* Icon */}
+        <div
+          className={`relative [&>svg]:w-5 [&>svg]:h-5 ${
+            isActive ? '[&>svg]:fill-primary/20' : ''
+          } ${showAccentColor ? 'text-[hsl(var(--gold))]' : ''}`}
+        >
           {icon}
         </div>
-        <span className="text-[10px] font-medium">{label}</span>
-      </button>
+        {/* Alert badge */}
+        {badge !== undefined && (
+          <span
+            aria-hidden
+            className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 bg-[hsl(var(--blood))] text-white text-[9px] font-bold leading-none rounded-full flex items-center justify-center font-mono tabular-nums ring-2 ring-card animate-badge-pulse pointer-events-none"
+          >
+            {badge}
+          </span>
+        )}
+      </div>
+      <span className="text-[10px] font-medium">{label}</span>
     </Link>
   );
 }

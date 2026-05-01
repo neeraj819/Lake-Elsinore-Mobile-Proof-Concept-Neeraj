@@ -241,6 +241,23 @@
 .animate-tile-edge-glow {
   animation: tileEdgeGlow 2.4s ease-in-out infinite;
 }
+
+/* Slow rotating conic gradient halo — used on the Rewards nav button */
+@keyframes navGradientSpin {
+  to { transform: rotate(360deg); }
+}
+.animate-nav-glow-spin {
+  animation: navGradientSpin 5s linear infinite;
+}
+
+/* Soft breathing pulse for the badge dot */
+@keyframes badgePulse {
+  0%, 100% { transform: scale(1);   box-shadow: 0 0 0 0   hsl(var(--blood) / 0.55); }
+  50%      { transform: scale(1.08); box-shadow: 0 0 0 5px hsl(var(--blood) / 0); }
+}
+.animate-badge-pulse {
+  animation: badgePulse 1.8s ease-in-out infinite;
+}
 .mega-wrap {
   position: relative;
   overflow: hidden;
