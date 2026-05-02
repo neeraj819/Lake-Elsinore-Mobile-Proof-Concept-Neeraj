@@ -2,6 +2,7 @@ import { foodMenu, type FoodItem, type FoodTag } from "@/lib/mockData";
 import { useAppState } from "@/lib/AppStateContext";
 import {
   Plus,
+  Minus,
   ShoppingBag,
   Coffee,
   BellRing,
@@ -15,9 +16,14 @@ import {
   Wheat,
   Clock,
   SearchX,
+  Trash2,
+  MapPin,
+  Package,
+  Utensils,
+  Check,
 } from "lucide-react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import cjsHeroBg from "@/assets/cjs-hero-bg.png";
 import cjsLogo from "@/assets/cjs-logo.png";
 
@@ -64,14 +70,31 @@ function TagPill({ tag }: { tag: FoodTag }) {
   );
 }
 
+type Fulfillment = "table" | "pickup";
+type ConfirmedOrder = {
+  fulfillment: Fulfillment;
+  tableNumber: string;
+  total: number;
+  itemCount: number;
+  ticket: string;
+};
+
+const TAX_RATE = 0.0875; // CA sales tax (approx)
+const TABLE_OPTIONS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
+
 export default function Food() {
-  const { cart, addToCart, clearCart } = useAppState();
-  const [orderSent, setOrderSent] = useState(false);
+  const { cart, addToCart, decrementFromCart, clearCart } = useAppState();
   const [query, setQuery] = useState("");
+  const [cartOpen, setCartOpen] = useState(false);
+  const [fulfillment, setFulfillment] = useState<Fulfillment>("table");
+  const [tableNumber, setTableNumber] = useState("4");
+  const [confirmedOrder, setConfirmedOrder] = useState<ConfirmedOrder | null>(null);
   const reduceMotion = useReducedMotion();
   const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
-  const cartTotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const tax = subtotal * TAX_RATE;
+  const total = subtotal + tax;
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const categories = useMemo(
@@ -107,11 +130,33 @@ export default function Food() {
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const handleSendOrder = () => {
-    setOrderSent(true);
+  const handlePlaceOrder = () => {
+    const ticket = `LE-${Math.floor(1000 + Math.random() * 9000)}`;
+    setConfirmedOrder({
+      fulfillment,
+      tableNumber,
+      total,
+      itemCount: cartCount,
+      ticket,
+    });
+    setCartOpen(false);
     clearCart();
-    setTimeout(() => setOrderSent(false), 3000);
   };
+
+  // Close cart sheet on Escape
+  const cartOpenRef = useRef(cartOpen);
+  cartOpenRef.current = cartOpen;
+  const confirmedRef = useRef(confirmedOrder);
+  confirmedRef.current = confirmedOrder;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (confirmedRef.current) setConfirmedOrder(null);
+      else if (cartOpenRef.current) setCartOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   return (
     <div className="flex flex-col min-h-full pb-32">
@@ -345,9 +390,9 @@ export default function Food() {
         </div>
       )}
 
-      {/* Cart bar */}
+      {/* Sticky cart bar — opens the review sheet */}
       <AnimatePresence>
-        {cartCount > 0 && !orderSent && (
+        {cartCount > 0 && !cartOpen && !confirmedOrder && (
           <motion.div
             initial={{ y: 100, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -355,43 +400,336 @@ export default function Food() {
             className="fixed bottom-24 left-4 right-4 z-50 max-w-[358px] mx-auto md:left-auto md:right-auto md:w-[358px]"
           >
             <button
-              onClick={handleSendOrder}
-              className="w-full bg-[hsl(var(--gold))] text-black px-5 py-4 shadow-2xl flex items-center justify-between hover:bg-[hsl(var(--gold))]/95 transition-colors group"
+              onClick={() => setCartOpen(true)}
+              className="w-full bg-[hsl(var(--gold))] text-black px-5 py-4 shadow-2xl flex items-center justify-between hover:bg-[hsl(var(--gold))]/95 transition-colors group rounded-lg"
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-black text-[hsl(var(--gold))] flex items-center justify-center relative">
+                <div className="w-10 h-10 bg-black text-[hsl(var(--gold))] flex items-center justify-center relative rounded">
                   <ShoppingBag className="w-5 h-5" />
                   <span className="absolute -top-1.5 -right-1.5 bg-[hsl(var(--blood))] text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center">
                     {cartCount}
                   </span>
                 </div>
                 <div className="text-left">
-                  <p className="text-[10px] font-bold uppercase tracking-wider opacity-70">Send to Table 4</p>
-                  <p className="font-serif text-lg leading-tight">${cartTotal.toFixed(2)}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider opacity-70">Review Order</p>
+                  <p className="font-serif text-lg leading-tight">${total.toFixed(2)}</p>
                 </div>
               </div>
-              <ArrowUpRight className="w-6 h-6 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" strokeWidth={2.5} />
+              <ArrowUpRight
+                className="w-6 h-6 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                strokeWidth={2.5}
+              />
             </button>
           </motion.div>
         )}
       </AnimatePresence>
 
+      {/* Cart review sheet */}
       <AnimatePresence>
-        {orderSent && (
+        {cartOpen && !confirmedOrder && (
           <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.9, opacity: 0 }}
-            className="fixed inset-0 z-[60] flex items-center justify-center p-6 bg-black/85 backdrop-blur-sm"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Review your order"
+            className="fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setCartOpen(false);
+            }}
           >
-            <div className="bg-[hsl(var(--gold))] text-black p-7 max-w-sm w-full">
-              <p className="eyebrow opacity-70 mb-2">Confirmed</p>
-              <h3 className="font-serif text-3xl mb-2 leading-tight">Order Sent.</h3>
-              <p className="text-sm opacity-80 mb-6">Items will be brought to your table.</p>
-              <button onClick={() => setOrderSent(false)} className="bg-black text-white px-5 py-3 font-bold uppercase tracking-wider text-xs">
-                Dismiss
-              </button>
-            </div>
+            <motion.div
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ type: "spring", damping: 28, stiffness: 260 }}
+              className="
+                bg-background w-full sm:max-w-[420px] sm:w-[420px]
+                border-t-4 border-[hsl(var(--gold))] sm:border-t-0 sm:border-l-4
+                rounded-t-2xl sm:rounded-none flex flex-col
+                max-h-[88vh] sm:max-h-[92vh]
+              "
+            >
+              {/* Sheet header */}
+              <div className="flex items-start justify-between px-6 pt-6 pb-4 shrink-0">
+                <div>
+                  <p className="eyebrow text-[hsl(var(--gold))] mb-1.5">Your Order</p>
+                  <h3 className="font-serif text-3xl text-white leading-none">
+                    Review &amp; <em className="italic font-normal text-[hsl(var(--gold))]">send.</em>
+                  </h3>
+                </div>
+                <button
+                  onClick={() => setCartOpen(false)}
+                  aria-label="Close cart"
+                  className="text-muted-foreground hover:text-white -mr-2 -mt-2 p-2 rounded-full hover:bg-white/5 transition-colors"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+
+              {/* Scrollable body */}
+              <div className="overflow-y-auto px-6 pb-6 hide-scrollbar">
+                {/* Fulfillment toggle */}
+                <p className="eyebrow text-muted-foreground mb-2">Fulfillment</p>
+                <div className="grid grid-cols-2 gap-2 bg-card border border-border/60 p-1 rounded-xl mb-4 relative">
+                  {(["table", "pickup"] as Fulfillment[]).map((f) => {
+                    const active = fulfillment === f;
+                    const Icon = f === "table" ? Utensils : Package;
+                    return (
+                      <button
+                        key={f}
+                        onClick={() => setFulfillment(f)}
+                        aria-pressed={active}
+                        className="relative py-3 rounded-lg text-xs font-bold uppercase tracking-[0.16em] transition-colors"
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="fulfillmentPill"
+                            className="absolute inset-0 bg-[hsl(var(--gold))] rounded-lg"
+                            transition={{ type: "spring", damping: 24, stiffness: 280 }}
+                          />
+                        )}
+                        <span
+                          className={`relative flex items-center justify-center gap-2 ${
+                            active ? "text-black" : "text-muted-foreground"
+                          }`}
+                        >
+                          <Icon className="w-3.5 h-3.5" strokeWidth={2.5} />
+                          {f === "table" ? "Dine-In" : "Pickup"}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Conditional fulfillment detail */}
+                {fulfillment === "table" ? (
+                  <div className="bg-card border border-border/60 rounded-xl p-4 mb-6">
+                    <div className="flex items-center gap-2 mb-3">
+                      <MapPin className="w-3.5 h-3.5 text-[hsl(var(--gold))]" strokeWidth={2.5} />
+                      <p className="eyebrow text-muted-foreground">Table number</p>
+                    </div>
+                    <div className="flex gap-1.5 overflow-x-auto hide-scrollbar -mx-1 px-1 pb-1">
+                      {TABLE_OPTIONS.map((n) => {
+                        const active = tableNumber === n;
+                        return (
+                          <button
+                            key={n}
+                            onClick={() => setTableNumber(n)}
+                            aria-pressed={active}
+                            aria-label={`Table ${n}`}
+                            className={`shrink-0 w-10 h-10 rounded-lg font-mono text-sm tabular-nums transition-all active:scale-90 ${
+                              active
+                                ? "bg-[hsl(var(--gold))] text-black font-bold"
+                                : "bg-white/[0.04] text-white/85 border border-white/15 hover:border-[hsl(var(--gold))]/50"
+                            }`}
+                          >
+                            {n}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground mt-3 font-bold">
+                      Server brings it to <span className="text-[hsl(var(--gold))]">Table {tableNumber}</span>
+                    </p>
+                  </div>
+                ) : (
+                  <div className="bg-card border border-border/60 rounded-xl p-4 mb-6">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Package className="w-3.5 h-3.5 text-[hsl(var(--gold))]" strokeWidth={2.5} />
+                      <p className="eyebrow text-muted-foreground">Pickup at the host desk</p>
+                    </div>
+                    <p className="text-sm text-white/85 leading-relaxed">
+                      We'll text you when your order is ready. Estimated{" "}
+                      <span className="font-mono text-[hsl(var(--gold))]">~12 min</span>.
+                    </p>
+                  </div>
+                )}
+
+                {/* Line items */}
+                <p className="eyebrow text-muted-foreground mb-2">
+                  Items{" "}
+                  <span className="font-mono tabular-nums text-[hsl(var(--gold))]">
+                    {cartCount}
+                  </span>
+                </p>
+                {cart.length === 0 ? (
+                  <div className="bg-card border border-dashed border-border/60 rounded-xl p-8 text-center">
+                    <p className="text-sm text-muted-foreground">Your cart is empty.</p>
+                  </div>
+                ) : (
+                  <ul className="space-y-2 mb-6">
+                    {cart.map((item) => (
+                      <li
+                        key={item.id}
+                        className="bg-card border-l-4 border-[hsl(var(--gold))] rounded-r-lg p-3 flex items-center gap-3"
+                      >
+                        <div className="flex-1 min-w-0">
+                          <p className="font-serif text-base text-white leading-tight truncate">
+                            {item.name}
+                          </p>
+                          <p className="font-mono text-xs text-muted-foreground tabular-nums mt-0.5">
+                            ${item.price.toFixed(2)} ea
+                          </p>
+                        </div>
+                        {/* Qty stepper */}
+                        <div className="flex items-center bg-black/40 border border-white/10 rounded-lg overflow-hidden">
+                          <button
+                            onClick={() => decrementFromCart(item.id)}
+                            aria-label={`Decrease ${item.name}`}
+                            className="w-8 h-8 flex items-center justify-center text-white/85 hover:bg-white/10 active:scale-90 transition-all"
+                          >
+                            {item.quantity === 1 ? (
+                              <Trash2 className="w-3.5 h-3.5" strokeWidth={2.25} />
+                            ) : (
+                              <Minus className="w-3.5 h-3.5" strokeWidth={2.5} />
+                            )}
+                          </button>
+                          <span className="w-8 text-center font-mono text-sm tabular-nums text-white">
+                            {item.quantity}
+                          </span>
+                          <button
+                            onClick={() =>
+                              addToCart({ id: item.id, name: item.name, price: item.price, kind: "food" })
+                            }
+                            aria-label={`Add another ${item.name}`}
+                            className="w-8 h-8 flex items-center justify-center text-[hsl(var(--gold))] hover:bg-[hsl(var(--gold))]/10 active:scale-90 transition-all"
+                          >
+                            <Plus className="w-3.5 h-3.5" strokeWidth={2.5} />
+                          </button>
+                        </div>
+                        <span className="font-mono text-sm text-[hsl(var(--gold))] tabular-nums w-14 text-right shrink-0">
+                          ${(item.price * item.quantity).toFixed(2)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {/* Totals */}
+                {cart.length > 0 && (
+                  <div className="bg-card/60 border border-border/40 rounded-xl p-4 space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">Subtotal</span>
+                      <span className="font-mono tabular-nums text-white">${subtotal.toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">
+                        Tax <span className="text-[10px] tracking-wider">(8.75%)</span>
+                      </span>
+                      <span className="font-mono tabular-nums text-white">${tax.toFixed(2)}</span>
+                    </div>
+                    <div className="border-t border-border/50 pt-3 mt-1 flex justify-between items-baseline">
+                      <span className="eyebrow text-[hsl(var(--gold))]">Total</span>
+                      <span className="font-serif text-2xl tabular-nums text-white">
+                        ${total.toFixed(2)}
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Sticky CTA */}
+              <div className="px-6 pt-3 pb-6 border-t border-border/40 bg-background shrink-0 pb-safe">
+                <button
+                  onClick={handlePlaceOrder}
+                  disabled={cart.length === 0}
+                  className="
+                    w-full bg-[hsl(var(--blood))] text-white py-4 px-5 rounded-lg
+                    font-bold uppercase tracking-[0.16em] text-xs
+                    flex items-center justify-between
+                    hover:bg-[hsl(var(--blood))]/90 active:scale-[0.99] transition-all
+                    disabled:opacity-40 disabled:cursor-not-allowed group
+                  "
+                >
+                  <span>
+                    Place Order ·{" "}
+                    <span className="font-mono tabular-nums">${total.toFixed(2)}</span>
+                  </span>
+                  <ArrowUpRight
+                    className="w-5 h-5 text-[hsl(var(--gold))] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    strokeWidth={2.5}
+                  />
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Order confirmation modal */}
+      <AnimatePresence>
+        {confirmedOrder && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Order confirmed"
+            className="fixed inset-0 z-[70] flex items-center justify-center p-6 bg-black/85 backdrop-blur-sm"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setConfirmedOrder(null);
+            }}
+          >
+            <motion.div
+              initial={{ scale: 0.92, opacity: 0, y: 12 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              transition={{ type: "spring", damping: 22, stiffness: 240 }}
+              className="bg-[hsl(var(--gold))] text-black w-full max-w-sm rounded-2xl overflow-hidden"
+            >
+              <div className="p-7">
+                <div className="flex items-center gap-2 mb-3">
+                  <div className="w-7 h-7 bg-black text-[hsl(var(--gold))] rounded-full flex items-center justify-center">
+                    <Check className="w-4 h-4" strokeWidth={3} />
+                  </div>
+                  <p className="eyebrow opacity-80">Confirmed</p>
+                </div>
+                <h3 className="font-serif text-3xl mb-2 leading-tight">
+                  Order{" "}
+                  <em className="italic font-normal">
+                    {confirmedOrder.fulfillment === "table" ? "on its way." : "in the kitchen."}
+                  </em>
+                </h3>
+                <p className="text-sm opacity-80 mb-5 leading-relaxed">
+                  {confirmedOrder.fulfillment === "table"
+                    ? `Your server will bring everything to Table ${confirmedOrder.tableNumber}.`
+                    : "We'll text you when it's ready. Pick up at the host desk."}
+                </p>
+
+                <div className="bg-black/10 rounded-lg p-4 grid grid-cols-3 gap-3 mb-5">
+                  <div>
+                    <p className="text-[9px] uppercase tracking-wider font-bold opacity-60">Ticket</p>
+                    <p className="font-mono text-base tabular-nums mt-0.5">{confirmedOrder.ticket}</p>
+                  </div>
+                  <div>
+                    <p className="text-[9px] uppercase tracking-wider font-bold opacity-60">
+                      {confirmedOrder.fulfillment === "table" ? "Table" : "ETA"}
+                    </p>
+                    <p className="font-mono text-base tabular-nums mt-0.5">
+                      {confirmedOrder.fulfillment === "table"
+                        ? confirmedOrder.tableNumber
+                        : "~12m"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[9px] uppercase tracking-wider font-bold opacity-60">Total</p>
+                    <p className="font-mono text-base tabular-nums mt-0.5">
+                      ${confirmedOrder.total.toFixed(2)}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => setConfirmedOrder(null)}
+                  className="w-full bg-black text-white py-3.5 rounded-lg font-bold uppercase tracking-[0.16em] text-xs hover:bg-black/85 transition-colors"
+                >
+                  Done
+                </button>
+              </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
