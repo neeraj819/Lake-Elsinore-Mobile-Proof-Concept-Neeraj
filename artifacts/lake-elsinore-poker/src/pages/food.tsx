@@ -828,7 +828,7 @@ function CallFloorSheet({
 
   return (
     <motion.div
-      className="fixed inset-0 z-[60] flex items-end justify-center"
+      className="absolute inset-0 z-[60] flex items-end justify-center"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
