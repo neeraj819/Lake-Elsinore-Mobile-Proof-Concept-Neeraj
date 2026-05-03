@@ -268,17 +268,12 @@ function AmenityCard({
             </div>
             <div className="flex items-center gap-2 shrink-0">
               {logo && (
-                <div
-                  className="bg-white rounded-md px-1.5 py-1 flex items-center justify-center shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)] ring-1 ring-[hsl(var(--gold))]/40"
-                  aria-hidden
-                >
-                  <img
-                    src={logo.src}
-                    alt={logo.alt}
-                    className="h-7 w-auto object-contain block"
-                    loading="lazy"
-                  />
-                </div>
+                <img
+                  src={logo.src}
+                  alt={logo.alt}
+                  className="h-12 w-auto object-contain block rounded-md shadow-[0_2px_10px_-2px_rgba(0,0,0,0.55)] ring-1 ring-[hsl(var(--gold))]/40"
+                  loading="lazy"
+                />
               )}
               <ArrowUpRight
                 className="w-5 h-5 text-white/60 group-hover:text-[hsl(var(--gold))] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-all"
