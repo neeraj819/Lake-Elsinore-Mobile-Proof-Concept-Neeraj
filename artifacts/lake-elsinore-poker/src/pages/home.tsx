@@ -4,6 +4,7 @@ import { ArrowUpRight, Users, Coffee, Gift, MessageSquare, Bell, ShoppingBag, Be
 import { motion, useMotionValue, animate } from "framer-motion";
 import { useEffect, useState } from "react";
 import logoUrl from "@/assets/lake-elsinore-logo.png";
+import econoLodgeLogo from "@assets/image_1777768839184.png";
 import shopProduct0 from "@/assets/shop/product-0.png";
 import shopProduct1 from "@/assets/shop/product-1.png";
 import shopProduct2 from "@/assets/shop/product-2.png";
@@ -197,7 +198,7 @@ function StayAndDine() {
         <AmenityCard
           href="/hotel"
           tone="navy"
-          eyebrow="Stay · Econo Lodge"
+          eyebrow="Stay · Partner Hotel"
           title="Sleep in,"
           italic="play late."
           stats={[
@@ -206,6 +207,7 @@ function StayAndDine() {
             { label: "Pool", value: "Yes" },
           ]}
           icon={<BedDouble className="w-5 h-5" />}
+          logo={{ src: econoLodgeLogo, alt: "Econo Lodge" }}
         />
         <AmenityCard
           href="/restaurant"
@@ -233,6 +235,7 @@ function AmenityCard({
   italic,
   stats,
   icon,
+  logo,
 }: {
   href: string;
   tone: "navy" | "blood";
@@ -241,6 +244,7 @@ function AmenityCard({
   italic: string;
   stats: { label: string; value: string }[];
   icon: React.ReactNode;
+  logo?: { src: string; alt: string };
 }) {
   const bg = tone === "navy" ? "bg-[hsl(var(--navy))]" : "bg-[hsl(var(--blood))]";
   return (
@@ -255,17 +259,32 @@ function AmenityCard({
           }}
         />
         <div className="relative p-5">
-          <div className="flex items-start justify-between mb-4">
-            <div className="flex items-center gap-3 text-white/90">
-              <div className="bg-[hsl(var(--gold))] text-black w-9 h-9 flex items-center justify-center [&>svg]:w-4 [&>svg]:h-4">
+          <div className="flex items-start justify-between mb-4 gap-3">
+            <div className="flex items-center gap-3 text-white/90 min-w-0">
+              <div className="bg-[hsl(var(--gold))] text-black w-9 h-9 flex items-center justify-center [&>svg]:w-4 [&>svg]:h-4 shrink-0">
                 {icon}
               </div>
-              <p className="eyebrow">{eyebrow}</p>
+              <p className="eyebrow truncate">{eyebrow}</p>
             </div>
-            <ArrowUpRight
-              className="w-5 h-5 text-white/60 group-hover:text-[hsl(var(--gold))] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-all"
-              strokeWidth={2.5}
-            />
+            <div className="flex items-center gap-2 shrink-0">
+              {logo && (
+                <div
+                  className="bg-white rounded-md px-1.5 py-1 flex items-center justify-center shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)] ring-1 ring-[hsl(var(--gold))]/40"
+                  aria-hidden
+                >
+                  <img
+                    src={logo.src}
+                    alt={logo.alt}
+                    className="h-7 w-auto object-contain block"
+                    loading="lazy"
+                  />
+                </div>
+              )}
+              <ArrowUpRight
+                className="w-5 h-5 text-white/60 group-hover:text-[hsl(var(--gold))] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-all"
+                strokeWidth={2.5}
+              />
+            </div>
           </div>
 
           <h4 className="font-serif text-3xl leading-[0.95]">
