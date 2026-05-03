@@ -1,6 +1,7 @@
-import { Gift, Clock } from "lucide-react";
+import { Clock } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import platinumCardUrl from "@/assets/platinum-card.png";
+import { OffersRewards } from "@/components/OffersRewards";
 
 export default function Rewards() {
   const reduceMotion = useReducedMotion();
@@ -113,25 +114,14 @@ export default function Rewards() {
         </div>
       </div>
 
-      {/* Offers */}
+      {/* Offers — full engagement module (skips tier card; hero above already shows tier) */}
       <div className="mb-8 px-5">
-        <div className="flex items-baseline gap-3 mb-3">
-          <span className="font-mono text-xs text-[hsl(var(--gold))]">01</span>
-          <div className="rule-gold h-[2px] w-6 mb-1" />
-          <h3 className="font-serif text-2xl text-white">Available Offers</h3>
-        </div>
-        <div className="space-y-2">
-          <div className="bg-card border-l-4 border-[hsl(var(--blood))] p-4 flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Gift className="w-5 h-5 text-[hsl(var(--gold))]" />
-              <div>
-                <p className="font-medium text-white">Free Appetizer</p>
-                <p className="text-xs text-muted-foreground">Expires in 3 days</p>
-              </div>
-            </div>
-            <button className="bg-[hsl(var(--gold))] text-black px-4 py-2 text-xs font-bold uppercase tracking-wider">Redeem</button>
-          </div>
-        </div>
+        <OffersRewards
+          showTier={false}
+          sectionNumber="01"
+          sectionLabel="Available Offers."
+          rightLink={null}
+        />
       </div>
 
       {/* Activity */}
