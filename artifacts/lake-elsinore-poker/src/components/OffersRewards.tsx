@@ -535,7 +535,7 @@ function MysteryBoxCard() {
       aria-label={
         revealed != null ? `Mystery reward: ${reward!.label}` : "Open today's mystery box"
       }
-      className="bg-[hsl(var(--ink))] text-white border border-[hsl(var(--gold))]/50 p-4 h-full flex flex-col text-left relative overflow-hidden group disabled:cursor-default"
+      className="bg-[hsl(var(--ink))] text-white border border-[hsl(var(--gold))]/50 p-4 h-full flex flex-col text-left relative overflow-hidden group disabled:cursor-default active:scale-[0.98] transition-transform"
     >
       <div
         aria-hidden
@@ -545,9 +545,47 @@ function MysteryBoxCard() {
             "repeating-linear-gradient(135deg, hsl(var(--gold)) 0 1px, transparent 1px 14px)",
         }}
       />
+      {/* Pulsing gold edge glow — only while unopened */}
+      {revealed == null && (
+        <motion.div
+          aria-hidden
+          className="absolute inset-0 pointer-events-none"
+          animate={{
+            boxShadow: [
+              "inset 0 0 0px 0px hsl(var(--gold) / 0)",
+              "inset 0 0 24px 2px hsl(var(--gold) / 0.45)",
+              "inset 0 0 0px 0px hsl(var(--gold) / 0)",
+            ],
+          }}
+          transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+        />
+      )}
+      {/* Sweeping gold shimmer across the box every ~3.5s */}
+      {revealed == null && (
+        <motion.div
+          aria-hidden
+          className="absolute inset-y-0 -left-1/2 w-1/2 pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(90deg, transparent, hsl(var(--gold) / 0.35), transparent)",
+            transform: "skewX(-20deg)",
+          }}
+          animate={{ x: ["0%", "400%"] }}
+          transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 2.2, ease: "easeInOut" }}
+        />
+      )}
       <div className="relative flex items-center justify-between mb-2">
         <p className="eyebrow text-[hsl(var(--gold))]">Mystery Box</p>
-        <Sparkles className="w-3.5 h-3.5 text-[hsl(var(--gold))]" />
+        <motion.div
+          animate={
+            revealed == null
+              ? { rotate: [0, 15, -15, 0], scale: [1, 1.2, 1] }
+              : { rotate: 0, scale: 1 }
+          }
+          transition={{ duration: 1.4, repeat: Infinity, repeatDelay: 1.6, ease: "easeInOut" }}
+        >
+          <Sparkles className="w-3.5 h-3.5 text-[hsl(var(--gold))]" />
+        </motion.div>
       </div>
       <AnimatePresence mode="wait" initial={false}>
         {revealed == null ? (
@@ -557,16 +595,60 @@ function MysteryBoxCard() {
             transition={{ duration: 0.2 }}
             className="relative flex-1 flex flex-col items-center justify-center py-2"
           >
+            {/* Drifting sparkle particles emanating from the gift */}
+            {[0, 1, 2, 3].map((i) => (
+              <motion.span
+                key={`spark-${i}`}
+                aria-hidden
+                className="absolute w-1 h-1 rounded-full bg-[hsl(var(--gold))] pointer-events-none"
+                style={{ left: `${30 + i * 12}%`, top: "55%" }}
+                animate={{
+                  y: [0, -28, -40],
+                  opacity: [0, 0.9, 0],
+                  scale: [0.4, 1, 0.4],
+                }}
+                transition={{
+                  duration: 2.2,
+                  repeat: Infinity,
+                  delay: i * 0.5,
+                  ease: "easeOut",
+                }}
+              />
+            ))}
+            {/* Expanding tap-ripple ring around the gift icon */}
+            <span aria-hidden className="absolute inset-0 flex items-center justify-center pointer-events-none -mt-3">
+              {[0, 1].map((i) => (
+                <motion.span
+                  key={`ring-${i}`}
+                  className="absolute w-12 h-12 rounded border border-[hsl(var(--gold))]"
+                  animate={{ scale: [1, 1.8], opacity: [0.65, 0] }}
+                  transition={{
+                    duration: 1.8,
+                    repeat: Infinity,
+                    delay: i * 0.9,
+                    ease: "easeOut",
+                  }}
+                />
+              ))}
+            </span>
             <motion.div
-              animate={{ rotate: [-2, 2, -2], y: [0, -2, 0] }}
-              transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-              className="bg-[hsl(var(--gold))] text-black w-12 h-12 flex items-center justify-center rounded mb-2"
+              animate={{
+                rotate: [-3, 3, -8, 8, -3, 3, 0, 0, 0, 0],
+                y: [0, -2, -4, -2, 0, 0, 0, 0, 0, 0],
+                scale: [1, 1, 1.05, 1, 1, 1, 1, 1, 1, 1],
+              }}
+              transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
+              className="relative bg-[hsl(var(--gold))] text-black w-12 h-12 flex items-center justify-center rounded mb-2 shadow-[0_0_18px_-2px_hsl(var(--gold)/0.7)]"
             >
               <Gift className="w-6 h-6" strokeWidth={2.25} />
             </motion.div>
-            <p className="text-[10px] uppercase tracking-[0.16em] font-bold text-[hsl(var(--gold))] group-hover:underline">
+            <motion.p
+              animate={{ opacity: [0.7, 1, 0.7] }}
+              transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+              className="text-[10px] uppercase tracking-[0.16em] font-bold text-[hsl(var(--gold))] group-hover:underline"
+            >
               Tap to reveal
-            </p>
+            </motion.p>
           </motion.div>
         ) : (
           <motion.div
