@@ -272,14 +272,19 @@ function AmenityCard({
               </div>
               <p className="eyebrow truncate">{eyebrow}</p>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2.5 shrink-0">
               {logo && (
-                <img
-                  src={logo.src}
-                  alt={logo.alt}
-                  className="h-14 w-auto object-contain block drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]"
-                  loading="lazy"
-                />
+                <div
+                  className="bg-white rounded-lg px-2.5 py-1.5 shrink-0 ring-1 ring-black/5"
+                  style={{ boxShadow: "0 6px 18px rgba(0,0,0,0.5), 0 0 0 1px hsl(var(--gold) / 0.35)" }}
+                >
+                  <img
+                    src={logo.src}
+                    alt={logo.alt}
+                    className="h-16 w-auto object-contain block"
+                    loading="lazy"
+                  />
+                </div>
               )}
               <ArrowUpRight
                 className="w-5 h-5 text-white/60 group-hover:text-[hsl(var(--gold))] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-all"
