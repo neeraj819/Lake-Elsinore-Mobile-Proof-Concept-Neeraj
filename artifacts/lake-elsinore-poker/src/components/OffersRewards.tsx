@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, animate } from "framer-motion";
 import {
   ArrowUpRight,
   Gift,
@@ -88,12 +88,47 @@ export function OffersRewards({
   );
 }
 
-function MiniStat({ label, value }: { label: string; value: string }) {
+function MiniStat({
+  label,
+  value,
+  delay = 0,
+  countTo,
+  suffix,
+}: {
+  label: string;
+  value: string;
+  delay?: number;
+  countTo?: number;
+  suffix?: string;
+}) {
+  // If countTo is provided, animate the number up; otherwise show the static value.
+  const [display, setDisplay] = useState<string>(() =>
+    countTo != null ? "0" : value,
+  );
+  useEffect(() => {
+    if (countTo == null) return;
+    const controls = animate(0, countTo, {
+      duration: 1.2,
+      delay,
+      ease: [0.16, 1, 0.3, 1],
+      onUpdate: (latest) => setDisplay(Math.round(latest).toLocaleString()),
+      onComplete: () => setDisplay(countTo.toLocaleString()),
+    });
+    return () => controls.stop();
+  }, [countTo, delay]);
+
   return (
-    <div>
+    <motion.div
+      initial={{ y: 8, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.5, delay, ease: [0.16, 1, 0.3, 1] }}
+    >
       <p className="eyebrow text-white/50 mb-1">{label}</p>
-      <p className="font-serif text-xl text-white">{value}</p>
-    </div>
+      <p className="font-serif text-xl text-white tabular-nums">
+        {display}
+        {suffix && <span className="text-[hsl(var(--gold))]">{suffix}</span>}
+      </p>
+    </motion.div>
   );
 }
 
@@ -101,23 +136,102 @@ function TierProgressCard() {
   const current = 2840;
   const goal = 5000;
   const pct = Math.round((current / goal) * 100);
+
+  // Count up the leading "pts to Platinum" headline number too.
+  const remaining = goal - current;
+  const [headlineRemaining, setHeadlineRemaining] = useState(remaining);
+  useEffect(() => {
+    const controls = animate(remaining + 600, remaining, {
+      duration: 1.4,
+      delay: 0.1,
+      ease: [0.16, 1, 0.3, 1],
+      onUpdate: (latest) => setHeadlineRemaining(Math.round(latest)),
+      onComplete: () => setHeadlineRemaining(remaining),
+    });
+    return () => controls.stop();
+  }, [remaining]);
+
   return (
     <Link href="/rewards" className="block group">
-      <article className="bg-[hsl(var(--navy))] text-white relative overflow-hidden cursor-pointer">
-        <div
+      <motion.article
+        initial={{ y: 12, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+        whileHover={{ y: -2 }}
+        className="bg-[hsl(var(--navy))] text-white relative overflow-hidden cursor-pointer isolate"
+      >
+        {/* Drifting diagonal pattern */}
+        <motion.div
           aria-hidden
-          className="absolute inset-0 opacity-[0.06] pointer-events-none"
+          className="absolute inset-0 opacity-[0.07] pointer-events-none"
           style={{
             backgroundImage:
               "repeating-linear-gradient(45deg, hsl(var(--gold)) 0 1px, transparent 1px 18px)",
           }}
+          animate={{ backgroundPositionX: ["0px", "26px"] }}
+          transition={{ duration: 7, ease: "linear", repeat: Infinity }}
         />
+
+        {/* Roving radial gold glow */}
+        <motion.div
+          aria-hidden
+          className="absolute -top-1/4 -left-1/4 w-[150%] h-[180%] pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(ellipse at center, hsl(var(--gold) / 0.18) 0%, transparent 55%)",
+          }}
+          animate={{ x: ["-8%", "10%", "-8%"], y: ["-4%", "6%", "-4%"] }}
+          transition={{ duration: 10, ease: "easeInOut", repeat: Infinity }}
+        />
+
+        {/* Slow shimmer sweep across the whole card */}
+        <motion.div
+          aria-hidden
+          className="absolute inset-y-0 -left-1/3 w-1/3 pointer-events-none mix-blend-overlay"
+          style={{
+            background:
+              "linear-gradient(90deg, transparent, hsl(var(--gold) / 0.35), transparent)",
+            transform: "skewX(-18deg)",
+          }}
+          animate={{ x: ["0%", "500%"] }}
+          transition={{ duration: 3.2, ease: "easeInOut", repeat: Infinity, repeatDelay: 3.5 }}
+        />
+
+        {/* Edge glow on hover */}
+        <span
+          aria-hidden
+          className="absolute inset-0 pointer-events-none ring-1 ring-inset ring-[hsl(var(--gold))]/0 group-hover:ring-[hsl(var(--gold))]/60 transition-[box-shadow,ring-color] duration-300 group-hover:[box-shadow:inset_0_0_30px_hsl(var(--gold)/0.15)]"
+        />
+
         <div className="relative p-5">
           <div className="flex items-start justify-between mb-4 gap-3">
             <div className="flex items-center gap-3 text-white/90 min-w-0">
-              <div className="bg-[hsl(var(--gold))] text-black w-9 h-9 flex items-center justify-center shrink-0">
-                <Crown className="w-4 h-4" strokeWidth={2.5} />
-              </div>
+              {/* Crown badge — gentle bob + scale + golden halo */}
+              <motion.div
+                animate={{ y: [0, -2, 0] }}
+                transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
+                className="relative bg-[hsl(var(--gold))] text-black w-9 h-9 flex items-center justify-center shrink-0"
+              >
+                {/* Halo ring */}
+                <motion.span
+                  aria-hidden
+                  className="absolute inset-0 pointer-events-none"
+                  animate={{
+                    boxShadow: [
+                      "0 0 0px 0px hsl(var(--gold) / 0)",
+                      "0 0 14px 2px hsl(var(--gold) / 0.7)",
+                      "0 0 0px 0px hsl(var(--gold) / 0)",
+                    ],
+                  }}
+                  transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+                />
+                <motion.div
+                  animate={{ rotate: [-3, 3, -3], scale: [1, 1.06, 1] }}
+                  transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                >
+                  <Crown className="w-4 h-4" strokeWidth={2.5} />
+                </motion.div>
+              </motion.div>
               <p className="eyebrow truncate">Your Tier · Gold Member</p>
             </div>
             <ArrowUpRight
@@ -126,9 +240,20 @@ function TierProgressCard() {
             />
           </div>
 
-          <h4 className="font-serif text-3xl leading-[0.95] mb-4">
-            {(goal - current).toLocaleString()} pts to{" "}
-            <em className="italic font-normal text-[hsl(var(--gold))]">Platinum.</em>
+          <h4 className="font-serif text-3xl leading-[0.95] mb-4 tabular-nums">
+            {headlineRemaining.toLocaleString()} pts to{" "}
+            <motion.em
+              className="italic font-normal bg-clip-text text-transparent"
+              style={{
+                backgroundImage:
+                  "linear-gradient(90deg, hsl(var(--gold)) 0%, hsl(45 100% 88%) 50%, hsl(var(--gold)) 100%)",
+                backgroundSize: "200% 100%",
+              }}
+              animate={{ backgroundPositionX: ["0%", "-200%"] }}
+              transition={{ duration: 4, ease: "linear", repeat: Infinity }}
+            >
+              Platinum.
+            </motion.em>
           </h4>
 
           <div className="mb-4">
@@ -140,23 +265,58 @@ function TierProgressCard() {
                 {goal.toLocaleString()}
               </span>
             </div>
-            <div className="h-1.5 bg-white/10 overflow-hidden rounded-full">
+            {/* Progress track */}
+            <div className="relative h-1.5 bg-white/10 overflow-hidden rounded-full">
+              {/* Filled portion */}
               <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: `${pct}%` }}
-                transition={{ duration: 1.2, ease: "easeOut", delay: 0.15 }}
-                className="h-full bg-gradient-to-r from-[hsl(var(--gold))] to-[hsl(45_100%_70%)]"
+                transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
+                className="absolute inset-y-0 left-0 bg-gradient-to-r from-[hsl(var(--gold))] to-[hsl(45_100%_70%)] rounded-full"
               />
+              {/* Inner shimmer travelling across the filled portion */}
+              <motion.div
+                aria-hidden
+                className="absolute inset-y-0 left-0 rounded-full overflow-hidden pointer-events-none"
+                initial={{ width: 0 }}
+                animate={{ width: `${pct}%` }}
+                transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
+              >
+                <motion.span
+                  className="absolute inset-y-0 w-1/3"
+                  style={{
+                    background:
+                      "linear-gradient(90deg, transparent, rgba(255,255,255,0.7), transparent)",
+                  }}
+                  animate={{ x: ["-100%", "300%"] }}
+                  transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", repeatDelay: 0.6 }}
+                />
+              </motion.div>
+              {/* Glowing pulse dot at the tip */}
+              <motion.span
+                aria-hidden
+                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[hsl(var(--gold))]"
+                style={{ boxShadow: "0 0 10px hsl(var(--gold) / 0.9)" }}
+                initial={{ left: "0%", opacity: 0 }}
+                animate={{ left: `${pct}%`, opacity: 1 }}
+                transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
+              >
+                <motion.span
+                  className="absolute inset-0 rounded-full bg-[hsl(var(--gold))]"
+                  animate={{ scale: [1, 2.2], opacity: [0.7, 0] }}
+                  transition={{ duration: 1.6, repeat: Infinity, ease: "easeOut" }}
+                />
+              </motion.span>
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-4 pt-4 border-t border-white/15">
-            <MiniStat label="Current" value="2,840" />
-            <MiniStat label="Multiplier" value="1.5×" />
-            <MiniStat label="Streak" value="5d" />
+            <MiniStat label="Current" value="2,840" countTo={2840} delay={0.4} />
+            <MiniStat label="Multiplier" value="1.5×" delay={0.5} />
+            <MiniStat label="Streak" value="5d" countTo={5} suffix="d" delay={0.6} />
           </div>
         </div>
-      </article>
+      </motion.article>
     </Link>
   );
 }
