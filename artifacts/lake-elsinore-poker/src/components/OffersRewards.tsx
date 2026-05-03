@@ -167,74 +167,197 @@ function useCountdown(targetMs: number) {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
-  const diff = Math.max(0, targetMs - now);
+  const total = Math.max(0, targetMs - now);
   return {
-    h: Math.floor(diff / 3_600_000),
-    m: Math.floor((diff % 3_600_000) / 60_000),
-    s: Math.floor((diff % 60_000) / 1000),
+    h: Math.floor(total / 3_600_000),
+    m: Math.floor((total % 3_600_000) / 60_000),
+    s: Math.floor((total % 60_000) / 1000),
+    total,
   };
 }
 
 function FlashOfferCard() {
   const [target] = useState(() => Date.now() + 2 * 3_600_000 + 47 * 60_000);
-  const { h, m, s } = useCountdown(target);
+  const { h, m, s, total } = useCountdown(target);
   const [activated, setActivated] = useState(false);
+  const [burstId, setBurstId] = useState(0);
+  const urgent = total > 0 && total < 60 * 60 * 1000;
+
   return (
-    <article className="bg-[hsl(var(--blood))] text-white relative overflow-hidden">
-      <div
+    <article className="bg-[hsl(var(--blood))] text-white relative overflow-hidden isolate">
+      {/* Drifting diagonal pattern */}
+      <motion.div
         aria-hidden
-        className="absolute inset-0 opacity-[0.07] pointer-events-none"
+        className="absolute inset-0 opacity-[0.08] pointer-events-none"
         style={{
           backgroundImage:
             "repeating-linear-gradient(45deg, hsl(var(--gold)) 0 1px, transparent 1px 18px)",
         }}
+        animate={{ backgroundPositionX: ["0px", "26px"] }}
+        transition={{ duration: 6, ease: "linear", repeat: Infinity }}
       />
-      <div className="relative p-5">
+
+      {/* Roving radial gold glow */}
+      <motion.div
+        aria-hidden
+        className="absolute -top-1/4 -left-1/4 w-[150%] h-[200%] pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, hsl(var(--gold) / 0.22) 0%, transparent 55%)",
+        }}
+        animate={{ x: ["-6%", "12%", "-6%"], y: ["-4%", "6%", "-4%"] }}
+        transition={{ duration: 9, ease: "easeInOut", repeat: Infinity }}
+      />
+
+      {/* Diagonal shimmer sweep */}
+      <motion.div
+        aria-hidden
+        className="absolute inset-0 pointer-events-none mix-blend-overlay"
+        style={{
+          background:
+            "linear-gradient(110deg, transparent 35%, hsl(var(--gold) / 0.45) 50%, transparent 65%)",
+          backgroundSize: "250% 100%",
+        }}
+        animate={{ backgroundPositionX: ["-150%", "150%"] }}
+        transition={{ duration: 3.5, ease: "easeInOut", repeat: Infinity, repeatDelay: 2 }}
+      />
+
+      {/* Floating embers */}
+      <Embers />
+
+      {/* Animated edge pulse */}
+      <motion.div
+        aria-hidden
+        className="absolute inset-0 pointer-events-none border-2 border-[hsl(var(--gold))]"
+        animate={{ opacity: [0, 0.55, 0] }}
+        transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+      />
+
+      <div className="relative p-5 z-10">
         <div className="flex items-start justify-between mb-3 gap-3">
           <div className="flex items-center gap-2 min-w-0">
-            <Flame className="w-4 h-4 text-[hsl(var(--gold))] shrink-0" strokeWidth={2.5} />
+            {/* Live ping indicator */}
+            <span className="relative flex w-2 h-2 shrink-0">
+              <span className="animate-ping absolute inline-flex w-2 h-2 bg-[hsl(var(--gold))] rounded-full opacity-75" />
+              <span className="relative inline-flex w-2 h-2 bg-[hsl(var(--gold))] rounded-full" />
+            </span>
+            {/* Flickering flame */}
+            <motion.span
+              className="inline-flex shrink-0"
+              animate={{
+                scale: [1, 1.18, 0.94, 1.12, 1],
+                rotate: [0, -6, 5, -3, 0],
+              }}
+              transition={{ duration: 1.6, ease: "easeInOut", repeat: Infinity }}
+              style={{ filter: "drop-shadow(0 0 6px hsl(45 100% 60% / 0.8))" }}
+            >
+              <Flame className="w-4 h-4 text-[hsl(var(--gold))]" strokeWidth={2.5} />
+            </motion.span>
             <p className="eyebrow truncate">Tonight Only · Flash</p>
           </div>
-          <span className="bg-[hsl(var(--gold))] text-black text-[10px] font-bold uppercase tracking-[0.16em] px-2 py-0.5 shrink-0">
+          {/* Pulsing FEATURED pill */}
+          <motion.span
+            className="relative bg-[hsl(var(--gold))] text-black text-[10px] font-bold uppercase tracking-[0.16em] px-2 py-0.5 shrink-0"
+            animate={{
+              boxShadow: [
+                "0 0 0 0 rgba(255, 196, 0, 0.7)",
+                "0 0 0 8px rgba(255, 196, 0, 0)",
+              ],
+            }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: "easeOut" }}
+          >
             Featured
-          </span>
+          </motion.span>
         </div>
 
         <h4 className="font-serif text-3xl leading-[0.95] mb-4">
           Double points{" "}
-          <em className="italic font-normal text-[hsl(var(--gold))]">on every hand.</em>
+          <motion.em
+            className="italic font-normal bg-clip-text text-transparent"
+            style={{
+              backgroundImage:
+                "linear-gradient(90deg, hsl(var(--gold)) 0%, hsl(45 100% 88%) 50%, hsl(var(--gold)) 100%)",
+              backgroundSize: "200% 100%",
+            }}
+            animate={{ backgroundPositionX: ["0%", "-200%"] }}
+            transition={{ duration: 3.5, ease: "linear", repeat: Infinity }}
+          >
+            on every hand.
+          </motion.em>
         </h4>
         <p className="text-sm text-white/85 leading-relaxed mb-5">
           Earn 2× rewards on cash games &amp; tournament entries. Activate from your seat and
           stack the bonus tonight.
         </p>
 
+        {/* Countdown row with flip-digit cells */}
         <div className="flex items-center justify-between gap-3 mb-5">
-          <p className="eyebrow text-white/70">Ends In</p>
+          <p className="eyebrow text-white/70 flex items-center gap-1.5">
+            <Clock
+              className={`w-3 h-3 ${urgent ? "text-[hsl(var(--gold))] animate-pulse" : ""}`}
+              strokeWidth={2.5}
+            />
+            Ends In
+          </p>
           <div className="flex items-center gap-1 font-mono tabular-nums">
-            <CountdownCell value={h} label="H" />
-            <span className="text-white/40">:</span>
-            <CountdownCell value={m} label="M" />
-            <span className="text-white/40">:</span>
-            <CountdownCell value={s} label="S" />
+            <FlipCell value={h} label="H" />
+            <span className="text-white/40 mx-0.5">:</span>
+            <FlipCell value={m} label="M" />
+            <span className="text-white/40 mx-0.5">:</span>
+            <FlipCell value={s} label="S" tick />
           </div>
         </div>
 
+        {/* Activate button — shimmer sweep + confetti burst on tap */}
         <button
-          onClick={() => setActivated(true)}
+          onClick={() => {
+            if (activated) return;
+            setActivated(true);
+            setBurstId((b) => b + 1);
+          }}
           disabled={activated}
-          className="w-full bg-black text-[hsl(var(--gold))] py-3.5 px-5 font-bold uppercase tracking-[0.16em] text-xs flex items-center justify-between hover:bg-black/85 active:scale-[0.99] transition-all group disabled:opacity-70 disabled:cursor-default"
+          className="relative w-full bg-black text-[hsl(var(--gold))] py-3.5 px-5 font-bold uppercase tracking-[0.16em] text-xs flex items-center justify-between hover:bg-black/90 active:scale-[0.99] transition-all group disabled:opacity-95 disabled:cursor-default overflow-hidden"
         >
-          <span className="flex items-center gap-2">
-            {activated && <Check className="w-4 h-4" strokeWidth={3} />}
+          {!activated && (
+            <motion.span
+              aria-hidden
+              className="absolute inset-y-0 w-1/3 pointer-events-none"
+              style={{
+                background:
+                  "linear-gradient(90deg, transparent, hsl(var(--gold) / 0.35), transparent)",
+              }}
+              initial={{ x: "-150%" }}
+              animate={{ x: "350%" }}
+              transition={{ duration: 2.4, repeat: Infinity, ease: "linear", repeatDelay: 1.2 }}
+            />
+          )}
+          <span className="relative flex items-center gap-2">
+            {activated && (
+              <motion.span
+                initial={{ scale: 0, rotate: -90 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ type: "spring", damping: 12, stiffness: 240 }}
+              >
+                <Check className="w-4 h-4" strokeWidth={3} />
+              </motion.span>
+            )}
             {activated ? "Activated · Good Luck" : "Activate Flash Offer"}
           </span>
-          {!activated && (
+          {activated ? (
+            <motion.span
+              animate={{ rotate: [0, 15, -10, 0], scale: [1, 1.1, 1] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+              className="relative"
+            >
+              <Sparkles className="w-5 h-5" strokeWidth={2.5} />
+            </motion.span>
+          ) : (
             <ArrowUpRight
-              className="w-5 h-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              className="relative w-5 h-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               strokeWidth={2.5}
             />
           )}
+          <AnimatePresence>{burstId > 0 && <ConfettiBurst key={burstId} />}</AnimatePresence>
         </button>
 
         <Link href="/rewards">
@@ -247,11 +370,106 @@ function FlashOfferCard() {
   );
 }
 
-function CountdownCell({ value, label }: { value: number; label: string }) {
+function FlipCell({
+  value,
+  label,
+  tick,
+}: {
+  value: number;
+  label: string;
+  tick?: boolean;
+}) {
+  const padded = String(value).padStart(2, "0");
   return (
-    <span className="bg-black/40 px-2 py-1 rounded text-white text-base min-w-[2.25rem] inline-flex flex-col items-center leading-none">
-      <span>{String(value).padStart(2, "0")}</span>
-      <span className="text-[8px] text-white/50 mt-0.5 tracking-wider">{label}</span>
+    <motion.span
+      className="bg-black/45 px-2 py-1 rounded text-white text-base min-w-[2.4rem] inline-flex flex-col items-center leading-none relative border border-[hsl(var(--gold))]/25 overflow-hidden"
+      animate={tick ? { scale: [1, 1.06, 1] } : undefined}
+      transition={tick ? { duration: 1, ease: "easeOut", repeat: Infinity } : undefined}
+    >
+      <span className="relative h-[1em] w-full flex items-center justify-center overflow-hidden">
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={padded}
+            initial={{ y: "-110%", opacity: 0 }}
+            animate={{ y: "0%", opacity: 1 }}
+            exit={{ y: "110%", opacity: 0 }}
+            transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
+            className="absolute inset-0 flex items-center justify-center"
+          >
+            {padded}
+          </motion.span>
+        </AnimatePresence>
+      </span>
+      <span className="text-[8px] text-white/50 mt-0.5 tracking-wider relative">{label}</span>
+    </motion.span>
+  );
+}
+
+function Embers() {
+  const [seeds] = useState(() =>
+    Array.from({ length: 8 }, (_, i) => ({
+      key: i,
+      left: 6 + Math.random() * 88,
+      delay: Math.random() * 4,
+      duration: 3.5 + Math.random() * 2.5,
+      drift: (Math.random() - 0.5) * 28,
+      size: 2 + Math.random() * 2,
+    })),
+  );
+  return (
+    <div aria-hidden className="absolute inset-0 pointer-events-none overflow-hidden">
+      {seeds.map((p) => (
+        <motion.span
+          key={p.key}
+          className="absolute rounded-full bg-[hsl(var(--gold))]"
+          style={{
+            left: `${p.left}%`,
+            bottom: -6,
+            width: p.size,
+            height: p.size,
+            filter: "blur(0.5px)",
+            boxShadow: "0 0 6px hsl(var(--gold) / 0.75)",
+          }}
+          initial={{ y: 0, opacity: 0 }}
+          animate={{ y: -220, x: p.drift, opacity: [0, 0.9, 0] }}
+          transition={{
+            duration: p.duration,
+            repeat: Infinity,
+            ease: "easeOut",
+            delay: p.delay,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function ConfettiBurst() {
+  const pieces = Array.from({ length: 14 }, (_, i) => i);
+  return (
+    <span
+      aria-hidden
+      className="absolute inset-0 pointer-events-none flex items-center justify-center"
+    >
+      {pieces.map((i) => {
+        const angle = (i / pieces.length) * Math.PI * 2 + Math.random() * 0.4;
+        const dist = 50 + Math.random() * 35;
+        return (
+          <motion.span
+            key={i}
+            className="absolute w-1.5 h-1.5 bg-[hsl(var(--gold))] rounded-sm"
+            initial={{ x: 0, y: 0, opacity: 1, scale: 1, rotate: 0 }}
+            animate={{
+              x: Math.cos(angle) * dist,
+              y: Math.sin(angle) * dist,
+              opacity: 0,
+              scale: 0.4,
+              rotate: 220,
+            }}
+            transition={{ duration: 0.9, ease: "easeOut" }}
+          />
+        );
+      })}
     </span>
   );
 }
