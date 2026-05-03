@@ -471,6 +471,37 @@ function ShopTeaserCard({
   );
 }
 
+/* CornerBrackets — viewfinder framing on the cinema hero. */
+function CornerBrackets() {
+  const base =
+    "absolute w-5 h-5 border-[hsl(var(--gold))] z-20 pointer-events-none";
+  return (
+    <>
+      <span className={`${base} top-5 left-5 border-t-2 border-l-2`} />
+      <span className={`${base} top-5 right-5 border-t-2 border-r-2`} />
+      <span className={`${base} bottom-5 left-5 border-b-2 border-l-2`} />
+      <span className={`${base} bottom-5 right-5 border-b-2 border-r-2`} />
+    </>
+  );
+}
+
+/* Timecode — fake SMPTE timecode that ticks frames at 24fps for cinema feel. */
+function Timecode() {
+  const [frame, setFrame] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => setFrame((f) => (f + 1) % (60 * 24)), 1000 / 24);
+    return () => window.clearInterval(id);
+  }, []);
+  const totalSeconds = Math.floor(frame / 24);
+  const ss = String(totalSeconds % 60).padStart(2, "0");
+  const ff = String(frame % 24).padStart(2, "0");
+  return (
+    <span className="font-mono text-[10px] text-white/80 tabular-nums tracking-wider drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+      00:00:{ss}:{ff}
+    </span>
+  );
+}
+
 /* ============================================================
    MEGA BAD BEAT JACKPOT — bold editorial promo block (animated)
    ============================================================ */
@@ -479,30 +510,78 @@ function BadBeatJackpot() {
 
   return (
     <section className="bg-[hsl(var(--blood))] text-white mt-px overflow-hidden">
-      {/* Header */}
-      <div className="px-6 pt-10 pb-6">
+      {/* Cinema Hero — AI generated video with chiaroscuro overlay */}
+      <div className="relative w-full aspect-[3/4] overflow-hidden bg-black">
+        {/* Video bed */}
+        <video
+          src="/mega-bad-beat.mp4"
+          poster="/poker-hero.png"
+          autoPlay
+          muted
+          loop
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover"
+          aria-hidden
+        />
+
+        {/* Color grade — push toward blood + gold */}
+        <div
+          className="absolute inset-0 mix-blend-color opacity-60 pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(135deg, hsl(var(--blood)) 0%, transparent 45%, hsl(var(--gold) / 0.4) 100%)",
+          }}
+        />
+
+        {/* Vignette */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,0.65) 100%)",
+          }}
+        />
+
+        {/* Bottom scrim — fades into the blood section below */}
+        <div className="absolute inset-x-0 bottom-0 h-2/3 pointer-events-none bg-gradient-to-t from-[hsl(var(--blood))] via-[hsl(var(--blood))]/70 to-transparent" />
+
+        {/* Top scrim — for header legibility */}
+        <div className="absolute inset-x-0 top-0 h-32 pointer-events-none bg-gradient-to-b from-black/70 via-black/30 to-transparent" />
+
+        {/* Animated scanlines — subtle CRT cinema feel */}
+        <div
+          aria-hidden
+          className="absolute inset-0 pointer-events-none opacity-20 mix-blend-overlay"
+          style={{
+            backgroundImage:
+              "repeating-linear-gradient(0deg, rgba(0,0,0,0.4) 0px, rgba(0,0,0,0.4) 1px, transparent 1px, transparent 3px)",
+          }}
+        />
+
+        {/* Letterbox bars — top and bottom cinema framing */}
+        <div className="absolute inset-x-0 top-0 h-3 bg-black z-10 pointer-events-none" />
+        <div className="absolute inset-x-0 bottom-0 h-3 bg-black z-10 pointer-events-none" />
+
+        {/* Corner viewfinder brackets */}
+        <CornerBrackets />
+
+        {/* Top row — REC indicator + timecode + Featured pill */}
         <motion.div
-          className="flex items-center justify-between mb-5"
-          initial={{ opacity: 0, y: 10 }}
+          className="absolute top-6 inset-x-0 px-6 z-20 flex items-start justify-between"
+          initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         >
-          <div className="flex items-baseline gap-3">
-            <span className="font-mono text-xs text-white/70">01</span>
-            <motion.div
-              className="h-[2px] bg-white/70 mb-1"
-              initial={{ width: 0 }}
-              animate={{ width: 24 }}
-              transition={{ duration: 0.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-            />
-            <p className="eyebrow text-white/90 flex items-center gap-2">
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1.5 bg-black/60 backdrop-blur-sm px-2 py-1 ring-1 ring-white/10">
               <motion.span
-                className="inline-block w-1.5 h-1.5 rounded-full bg-[hsl(var(--gold))]"
-                animate={{ opacity: [1, 0.3, 1], scale: [1, 0.85, 1] }}
-                transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+                className="w-1.5 h-1.5 rounded-full bg-[hsl(var(--blood))]"
+                animate={{ opacity: [1, 0.2, 1] }}
+                transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
               />
-              Live Promotion
-            </p>
+              <span className="font-mono text-[9px] tracking-[0.2em] text-white/90">REC</span>
+            </div>
+            <Timecode />
           </div>
           <motion.span
             className="bg-[hsl(var(--gold))] text-black px-2.5 py-1 text-[10px] font-bold tracking-[0.2em] uppercase"
@@ -514,42 +593,71 @@ function BadBeatJackpot() {
           </motion.span>
         </motion.div>
 
-        {/* MEGA — letter stagger drop, solid gold, with sheen sweep overlay */}
-        <h2
-          aria-label="MEGA"
-          className="font-serif text-[5.5rem] leading-[0.78] tracking-tight inline-block mega-wrap"
-        >
-          {megaLetters.map((letter, i) => (
-            <motion.span
-              key={i}
-              className="inline-block text-[hsl(var(--gold))]"
-              initial={{ y: 80, opacity: 0, rotate: 6 }}
-              animate={{ y: 0, opacity: 1, rotate: 0 }}
-              transition={{
-                duration: 0.7,
-                delay: 0.2 + i * 0.08,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-            >
-              {letter}
-            </motion.span>
-          ))}
-        </h2>
-
-        <motion.h3
-          className="font-serif text-3xl leading-[0.95] mt-2 italic font-normal text-white"
-          initial={{ y: 16 }}
-          animate={{ y: 0 }}
-          transition={{ duration: 0.5, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        >
-          Bad Beat<br />Jackpot.
-        </motion.h3>
-
-        {/* Splits — counters (always visible; subtle slide-in) */}
+        {/* Eyebrow row — 01 · Live Promotion */}
         <motion.div
-          className="mt-6 pt-5 border-t border-white/20 grid grid-cols-3 gap-3 text-center"
-          initial={{ y: 12 }}
-          animate={{ y: 0 }}
+          className="absolute top-16 inset-x-0 px-6 z-20 flex items-center"
+          initial={{ opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <div className="flex items-baseline gap-3">
+            <span className="font-mono text-xs text-white/80 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">01</span>
+            <motion.div
+              className="h-[2px] bg-[hsl(var(--gold))] mb-1"
+              initial={{ width: 0 }}
+              animate={{ width: 24 }}
+              transition={{ duration: 0.6, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            />
+            <p className="eyebrow text-white flex items-center gap-2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
+              <motion.span
+                className="inline-block w-1.5 h-1.5 rounded-full bg-[hsl(var(--gold))]"
+                animate={{ opacity: [1, 0.3, 1], scale: [1, 0.85, 1] }}
+                transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+              />
+              Live Promotion
+            </p>
+          </div>
+        </motion.div>
+
+        {/* Bottom — MEGA + Bad Beat Jackpot */}
+        <div className="absolute bottom-0 inset-x-0 px-6 pb-7 z-20">
+          <h2
+            aria-label="MEGA"
+            className="font-serif text-[5.5rem] leading-[0.78] tracking-tight inline-block mega-wrap drop-shadow-[0_4px_20px_rgba(0,0,0,0.7)]"
+          >
+            {megaLetters.map((letter, i) => (
+              <motion.span
+                key={i}
+                className="inline-block text-[hsl(var(--gold))]"
+                initial={{ y: 80, opacity: 0, rotate: 6 }}
+                animate={{ y: 0, opacity: 1, rotate: 0 }}
+                transition={{
+                  duration: 0.7,
+                  delay: 0.2 + i * 0.08,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+              >
+                {letter}
+              </motion.span>
+            ))}
+          </h2>
+          <motion.h3
+            className="font-serif text-3xl leading-[0.95] mt-2 italic font-normal text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]"
+            initial={{ y: 16, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.55, ease: [0.16, 1, 0.3, 1] }}
+          >
+            Bad Beat<br />Jackpot.
+          </motion.h3>
+        </div>
+      </div>
+
+      {/* Splits — counters below the cinema hero */}
+      <div className="px-6 pt-7 pb-6">
+        <motion.div
+          className="grid grid-cols-3 gap-3 text-center"
+          initial={{ y: 12, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.4, delay: 0.45 }}
         >
           <SplitCount pct={40} label="Losing Hand" delay={0.5} />
