@@ -517,7 +517,7 @@ function BadBeatJackpot() {
         {/* MEGA — letter stagger drop, solid gold, with sheen sweep overlay */}
         <h2
           aria-label="MEGA"
-          className="font-serif text-[5.5rem] leading-[0.78] tracking-tight inline-block mega-wrap"
+          className="font-serif text-[5.5rem] leading-[0.95] tracking-tight inline-block mega-wrap pb-1"
         >
           {megaLetters.map((letter, i) => (
             <motion.span
