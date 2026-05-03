@@ -5,6 +5,7 @@ import { motion, useMotionValue, animate } from "framer-motion";
 import { useEffect, useState } from "react";
 import logoUrl from "@/assets/lake-elsinore-logo.png";
 import econoLodgeLogo from "@/assets/econo-lodge-logo.png";
+import cjsLogo from "@/assets/cjs-logo-transparent.png";
 import shopProduct0 from "@/assets/shop/product-0.png";
 import shopProduct1 from "@/assets/shop/product-1.png";
 import shopProduct2 from "@/assets/shop/product-2.png";
@@ -212,7 +213,7 @@ function StayAndDine() {
         <AmenityCard
           href="/restaurant"
           tone="blood"
-          eyebrow="Dine · CJ's Sports Grill"
+          eyebrow="Dine · On-Site Grill"
           title="Plate up,"
           italic="tune in."
           stats={[
@@ -221,6 +222,7 @@ function StayAndDine() {
             { label: "Screens", value: "22" },
           ]}
           icon={<UtensilsCrossed className="w-5 h-5" />}
+          logo={{ src: cjsLogo, alt: "CJ's Sports Grill & Turf Club" }}
         />
       </div>
     </div>
