@@ -235,10 +235,7 @@ export default function Food() {
           <Coffee className="w-6 h-6" strokeWidth={2.5} />
           <span className="font-serif text-xl">Drink Refill</span>
         </button>
-        <button className="tile-blood p-5 flex flex-col items-start gap-2 active:scale-[0.97] transition-transform">
-          <BellRing className="w-6 h-6" strokeWidth={2.5} />
-          <span className="font-serif text-xl">Call Floor</span>
-        </button>
+        <CallFloorButton />
       </div>
 
       {/* Search input */}
@@ -734,5 +731,283 @@ export default function Food() {
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+/* ============================================================
+   CALL FLOOR — quick-action button + bottom-sheet form
+   Shows the player's name, accepts table # + seat #, then
+   confirms the request was sent. Persists the seat in app state
+   so subsequent opens pre-fill.
+   ============================================================ */
+function CallFloorButton() {
+  const { playerName, seat, setSeat } = useAppState();
+  const [open, setOpen] = useState(false);
+  const [table, setTable] = useState(seat?.table ?? "");
+  const [seatNum, setSeatNum] = useState(seat?.seat ?? "");
+  const [sent, setSent] = useState(false);
+
+  // Sync inputs from saved seat each time the sheet opens.
+  useEffect(() => {
+    if (open) {
+      setTable(seat?.table ?? "");
+      setSeatNum(seat?.seat ?? "");
+      setSent(false);
+    }
+  }, [open, seat]);
+
+  const canSend = table.trim() !== "" && seatNum.trim() !== "";
+
+  const handleSend = () => {
+    if (!canSend) return;
+    setSeat({ table: table.trim(), seat: seatNum.trim() });
+    setSent(true);
+    window.setTimeout(() => setOpen(false), 2000);
+  };
+
+  return (
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        className="tile-blood p-5 flex flex-col items-start gap-2 active:scale-[0.97] transition-transform relative"
+      >
+        <BellRing className="w-6 h-6" strokeWidth={2.5} />
+        <span className="font-serif text-xl">Call Floor</span>
+        {seat && (
+          <span className="absolute top-2 right-2 font-mono text-[10px] tabular-nums bg-black/45 text-white px-1.5 py-0.5 rounded tracking-wider">
+            T{seat.table} · S{seat.seat}
+          </span>
+        )}
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <CallFloorSheet
+            playerName={playerName}
+            table={table}
+            seatNum={seatNum}
+            setTable={setTable}
+            setSeatNum={setSeatNum}
+            sent={sent}
+            canSend={canSend}
+            onClose={() => setOpen(false)}
+            onSend={handleSend}
+          />
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
+
+function CallFloorSheet({
+  playerName,
+  table,
+  seatNum,
+  setTable,
+  setSeatNum,
+  sent,
+  canSend,
+  onClose,
+  onSend,
+}: {
+  playerName: string;
+  table: string;
+  seatNum: string;
+  setTable: (v: string) => void;
+  setSeatNum: (v: string) => void;
+  sent: boolean;
+  canSend: boolean;
+  onClose: () => void;
+  onSend: () => void;
+}) {
+  const initials = playerName
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2);
+
+  return (
+    <motion.div
+      className="fixed inset-0 z-50 flex items-end justify-center"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+    >
+      {/* Backdrop */}
+      <motion.button
+        type="button"
+        aria-label="Close"
+        className="absolute inset-0 bg-black/75 backdrop-blur-sm"
+        onClick={onClose}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+      />
+
+      {/* Sheet */}
+      <motion.div
+        className="relative w-full max-w-md bg-[hsl(var(--ink))] border-t border-[hsl(var(--gold))]/30 rounded-t-2xl overflow-hidden shadow-[0_-12px_40px_rgba(0,0,0,0.6)]"
+        initial={{ y: "100%" }}
+        animate={{ y: 0 }}
+        exit={{ y: "100%" }}
+        transition={{ type: "spring", damping: 30, stiffness: 280 }}
+        role="dialog"
+        aria-modal="true"
+      >
+        {/* Drag handle */}
+        <div className="flex justify-center pt-3 pb-1">
+          <div className="w-10 h-1 rounded-full bg-white/15" />
+        </div>
+
+        <AnimatePresence mode="wait" initial={false}>
+          {!sent ? (
+            <motion.div
+              key="form"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, scale: 0.97 }}
+              transition={{ duration: 0.18 }}
+              className="p-5 pb-7"
+            >
+              {/* Header */}
+              <div className="flex items-start justify-between mb-5 gap-3">
+                <div className="min-w-0">
+                  <p className="eyebrow text-[hsl(var(--gold))] flex items-center gap-1.5 mb-1.5">
+                    <BellRing className="w-3 h-3" strokeWidth={2.75} />
+                    Floor Request
+                  </p>
+                  <h3 className="font-serif text-3xl text-white leading-[0.95]">
+                    Call the<br />
+                    <em className="italic font-normal text-[hsl(var(--gold))]">Floor.</em>
+                  </h3>
+                </div>
+                <button
+                  onClick={onClose}
+                  aria-label="Close"
+                  className="w-8 h-8 flex items-center justify-center text-white/55 hover:text-white hover:bg-white/10 rounded-full transition-colors shrink-0"
+                >
+                  <X className="w-5 h-5" strokeWidth={2.5} />
+                </button>
+              </div>
+
+              {/* Player identity */}
+              <div className="bg-white/[0.04] border border-white/10 rounded-lg px-4 py-3 mb-3 flex items-center gap-3">
+                <div className="bg-[hsl(var(--gold))] text-black w-10 h-10 flex items-center justify-center rounded-full font-serif text-base shrink-0">
+                  {initials}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="eyebrow text-muted-foreground mb-0.5">Player</p>
+                  <p className="font-serif text-lg text-white leading-tight truncate">
+                    {playerName}
+                  </p>
+                </div>
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[hsl(var(--gold))] shrink-0">
+                  Verified
+                </span>
+              </div>
+
+              {/* Table + seat inputs */}
+              <div className="grid grid-cols-2 gap-3 mb-5">
+                <SeatInput
+                  label="Table"
+                  value={table}
+                  onChange={setTable}
+                  placeholder="12"
+                  icon={<MapPin className="w-3 h-3" strokeWidth={2.5} />}
+                />
+                <SeatInput
+                  label="Seat"
+                  value={seatNum}
+                  onChange={setSeatNum}
+                  placeholder="4"
+                  icon={<Utensils className="w-3 h-3" strokeWidth={2.5} />}
+                />
+              </div>
+
+              {/* CTA */}
+              <button
+                onClick={onSend}
+                disabled={!canSend}
+                className="w-full bg-[hsl(var(--blood))] text-white py-4 px-5 font-bold uppercase tracking-[0.16em] text-xs flex items-center justify-between hover:bg-[hsl(var(--blood))]/90 active:scale-[0.99] transition-all disabled:opacity-45 disabled:cursor-not-allowed group"
+              >
+                <span className="flex items-center gap-2">
+                  <BellRing className="w-4 h-4" strokeWidth={2.75} />
+                  Notify Floor
+                </span>
+                <ArrowUpRight
+                  className="w-5 h-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  strokeWidth={2.5}
+                />
+              </button>
+
+              <p className="text-[10px] uppercase tracking-[0.18em] text-white/40 mt-3 text-center font-bold">
+                <Clock className="inline w-3 h-3 mr-1 -mt-0.5" strokeWidth={2.5} />
+                Avg response · 2 min
+              </p>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="sent"
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.25 }}
+              className="p-7 pb-9 text-center"
+            >
+              <motion.div
+                initial={{ scale: 0, rotate: -90 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ type: "spring", damping: 14, stiffness: 280 }}
+                className="bg-[hsl(var(--gold))] text-black w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4 shadow-[0_0_24px_-4px_hsl(var(--gold)/0.7)]"
+              >
+                <Check className="w-7 h-7" strokeWidth={3.25} />
+              </motion.div>
+              <p className="eyebrow text-[hsl(var(--gold))] mb-2">Floor Notified</p>
+              <h3 className="font-serif text-2xl text-white leading-tight mb-3">
+                On the way to{" "}
+                <em className="italic font-normal text-[hsl(var(--gold))]">
+                  Table {table} · Seat {seatNum}.
+                </em>
+              </h3>
+              <p className="text-sm text-white/60">
+                Thanks, {playerName.split(" ")[0]}. Hang tight.
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+function SeatInput({
+  label,
+  value,
+  onChange,
+  placeholder,
+  icon,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder: string;
+  icon: React.ReactNode;
+}) {
+  return (
+    <label className="block">
+      <span className="eyebrow text-muted-foreground mb-1.5 flex items-center gap-1.5">
+        <span className="text-[hsl(var(--gold))]">{icon}</span>
+        {label}
+      </span>
+      <input
+        type="text"
+        inputMode="numeric"
+        pattern="[0-9]*"
+        value={value}
+        onChange={(e) => onChange(e.target.value.replace(/[^0-9]/g, "").slice(0, 3))}
+        placeholder={placeholder}
+        aria-label={label}
+        className="w-full bg-white/[0.04] border border-white/15 rounded-lg px-4 py-3 font-mono text-2xl tabular-nums text-white text-center focus:outline-none focus:border-[hsl(var(--gold))]/60 focus:ring-1 focus:ring-[hsl(var(--gold))]/30 transition-colors"
+      />
+    </label>
   );
 }

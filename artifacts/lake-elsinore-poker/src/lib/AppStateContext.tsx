@@ -15,6 +15,8 @@ type WaitlistEntry = {
   etaMinutes: number;
 };
 
+type SeatInfo = { table: string; seat: string };
+
 type AppState = {
   waitlist: WaitlistEntry | null;
   joinWaitlist: (gameId: string, gameName: string) => void;
@@ -28,6 +30,10 @@ type AppState = {
   
   alerts: Record<string, boolean>;
   toggleAlert: (alertId: string) => void;
+
+  playerName: string;
+  seat: SeatInfo | null;
+  setSeat: (seat: SeatInfo | null) => void;
 };
 
 const AppStateContext = createContext<AppState | undefined>(undefined);
@@ -42,6 +48,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     "plo": false,
     "tournaments": true,
   });
+  const [seat, setSeat] = useState<SeatInfo | null>(null);
+  const playerName = "James Bond";
 
   const joinWaitlist = (gameId: string, gameName: string) => {
     setWaitlist({
@@ -95,6 +103,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         clearCart,
         alerts,
         toggleAlert,
+        playerName,
+        seat,
+        setSeat,
       }}
     >
       {children}
