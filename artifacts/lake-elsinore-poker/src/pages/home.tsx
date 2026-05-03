@@ -514,12 +514,13 @@ function BadBeatJackpot() {
       <div className="relative w-full aspect-[3/4] overflow-hidden bg-black">
         {/* Video bed */}
         <video
-          src="/mega-bad-beat.mp4"
-          poster="/poker-hero.png"
+          src="/mega-bad-beat.mp4?v=2"
+          poster="/mega-bad-beat-poster.jpg"
           autoPlay
           muted
           loop
           playsInline
+          preload="auto"
           className="absolute inset-0 w-full h-full object-cover"
           aria-hidden
         />
