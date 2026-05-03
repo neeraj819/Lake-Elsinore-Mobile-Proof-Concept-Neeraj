@@ -4,7 +4,7 @@ import { ArrowUpRight, Users, Coffee, Gift, MessageSquare, Bell, ShoppingBag, Be
 import { motion, useMotionValue, animate } from "framer-motion";
 import { useEffect, useState } from "react";
 import logoUrl from "@/assets/lake-elsinore-logo.png";
-import econoLodgeLogo from "@assets/image_1777768839184.png";
+import econoLodgeLogo from "@/assets/econo-lodge-logo.png";
 import shopProduct0 from "@/assets/shop/product-0.png";
 import shopProduct1 from "@/assets/shop/product-1.png";
 import shopProduct2 from "@/assets/shop/product-2.png";
@@ -271,7 +271,7 @@ function AmenityCard({
                 <img
                   src={logo.src}
                   alt={logo.alt}
-                  className="h-12 w-auto object-contain block rounded-md shadow-[0_2px_10px_-2px_rgba(0,0,0,0.55)] ring-1 ring-[hsl(var(--gold))]/40"
+                  className="h-14 w-auto object-contain block drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]"
                   loading="lazy"
                 />
               )}
