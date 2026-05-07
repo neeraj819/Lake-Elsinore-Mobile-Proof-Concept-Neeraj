@@ -4,35 +4,14 @@ import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 
-<<<<<<< HEAD
 const rawPort = process.env.PORT || "5173";
-=======
-const rawPort = process.env.PORT;
-
-if (!rawPort) {
-  throw new Error(
-    "PORT environment variable is required but was not provided.",
-  );
-}
-
->>>>>>> e108d3030f7af6569799af0c96d520fc11a28f6c
 const port = Number(rawPort);
 
 if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
 
-<<<<<<< HEAD
 const basePath = process.env.BASE_PATH || "/";
-=======
-const basePath = process.env.BASE_PATH;
-
-if (!basePath) {
-  throw new Error(
-    "BASE_PATH environment variable is required but was not provided.",
-  );
-}
->>>>>>> e108d3030f7af6569799af0c96d520fc11a28f6c
 
 export default defineConfig({
   base: basePath,
