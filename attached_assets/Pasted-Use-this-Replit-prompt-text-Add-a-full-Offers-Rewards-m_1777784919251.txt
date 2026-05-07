@@ -1,0 +1,171 @@
+Use this Replit prompt:
+
+```text
+Add a full “Offers & Rewards” module to the Lake Elsinore Casino app.
+
+This should be a design and front-end build only for now, unless backend structure already exists. Match the current app styling, but make this section feel premium, exciting, and casino-specific.
+
+Core Navigation:
+Add a main tab or dashboard card called “Offers & Rewards.”
+
+Main Offers Dashboard:
+Create a clean offers home screen with:
+- Featured offer carousel
+- Available offers list
+- Expiring soon section
+- VIP offers section
+- Daily reward card
+- Offer history / redeemed offers
+- Points and tier progress widget
+
+Offer Card Design:
+Each offer card should include:
+- Offer title
+- Short description
+- Offer category badge
+- Expiration countdown
+- Required action
+- Redemption button
+- Terms apply link
+- Small visual icon or artwork
+- Status: Available, Locked, Redeemed, Expired
+
+Offer Categories To Add:
+1. Bounce Back Offers
+Example: “Come back within 48 hours and receive bonus play.”
+Use this for patrons who recently visited.
+
+2. Time-Based Flash Offers
+Example: “Tonight only: Bonus rewards from 6 PM to 9 PM.”
+Include countdown timer styling.
+
+3. Daily Login Reward
+Example: “Open the app daily to unlock a mystery reward.”
+Create a 7-day streak visual.
+
+4. Mystery Reward Box
+Create a tap-to-reveal style card:
+“Open today’s mystery box.”
+Possible rewards can include food credit, bonus play, points multiplier, or event perks.
+
+5. VIP Tier Boost
+Example: “You’re close to your next tier. Visit this week to unlock bonus rewards.”
+Show progress bar and tier names.
+
+6. Dining + Play Combo
+Example: “Enjoy dinner and unlock extra play perks.”
+Include restaurant / lounge cross-promotion card.
+
+7. Event Night Offers
+Example: “Fight Night Special: reserved seating, food credit, and bonus rewards.”
+Create event-style cards with date and time.
+
+8. Birthday / Anniversary Offer
+Example: “Celebrate with us and unlock a special birthday reward.”
+Only show as personalized offer style.
+
+9. Friend Referral Offer
+Example: “Bring a friend and both receive a reward after check-in.”
+Include share button mockup.
+
+10. Geo-Based Nearby Offer
+Create a UI state that says:
+“You’re nearby. Check in today to unlock a special offer.”
+Do not actually implement geolocation yet unless already available. Just design the UI placeholder.
+
+Offer Details Page:
+When clicking an offer, open a detailed page/modal with:
+- Large title
+- Offer image/header
+- Description
+- How to redeem
+- Expiration date
+- Eligibility
+- Terms and restrictions
+- Redeem button
+- QR code placeholder for staff scan
+- “Add to Wallet” style button placeholder
+
+Gamification:
+Add:
+- Daily streak tracker
+- Points multiplier cards
+- Tier progress bar
+- Mystery reveal animation
+- “Unlocked / Locked” badges
+- Achievement-style reward cards
+
+Admin/Super Admin Side:
+Add a basic admin design for managing offers:
+- Create new offer
+- Edit offer
+- Activate / pause offer
+- Set expiration date
+- Choose target audience
+- Choose offer category
+- Set redemption limit
+- View redemptions
+- View engagement stats
+
+Admin Offer Fields:
+- Offer name
+- Category
+- Description
+- Start date
+- End date
+- Audience segment
+- Redemption instructions
+- Terms and restrictions
+- Reward value
+- Status
+- Image upload placeholder
+
+Audience Segment Options:
+- All patrons
+- New members
+- Returning patrons
+- VIP members
+- Birthday month
+- Dormant patrons
+- Nearby patrons
+- Event attendees
+
+Analytics Dashboard:
+Add visual cards for:
+- Total offers sent
+- Offers opened
+- Offers redeemed
+- Redemption rate
+- Revenue estimate placeholder
+- Top performing offer
+- Expiring soon offers
+
+Important Compliance Notes:
+Add small terms language throughout:
+- Must be eligible to participate.
+- Management reserves all rights.
+- Subject to house rules.
+- Offer has no cash value.
+- Must present valid ID and rewards account.
+- Restrictions may apply.
+
+Design Direction:
+Make the section feel:
+- Premium
+- Easy to use
+- Modern
+- Casino-style but not cheesy
+- Mobile-first
+- Card-based
+- Highly visual
+- Clear CTA buttons
+
+Avoid:
+- Cluttered promo walls
+- Tiny unreadable terms
+- Generic coupon design
+- Overly childish gamification
+
+Goal:
+This module should make the app feel like a real patron engagement and retention system, not just a static casino app. It should help drive repeat visits, increase loyalty, promote events, and create personalized rewards experiences.
+```
